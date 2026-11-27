@@ -3,8 +3,8 @@ import { getGameProgress, getGameTargetYear } from '../constants/gameOptions';
 
 const statusStyles = {
     Backlog: 'border-amber-400/30 bg-amber-400/10 text-amber-200',
-    Jugando: 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200',
-    Completado: 'border-blue-400/30 bg-blue-400/10 text-blue-200'
+    Jugando: 'border-blue-400/40 bg-blue-500/20 text-always-blue',
+    Completado: 'border-emerald-400/40 bg-emerald-500/20 text-always-emerald'
 };
 
 const GameDetails = ({ game, onEdit, onClose }) => {
@@ -14,7 +14,7 @@ const GameDetails = ({ game, onEdit, onClose }) => {
     const statusClass = statusStyles[game.status] || 'border-gray-600 bg-gray-700 text-gray-200';
 
     return <div className="bg-gray-900">
-        <div className="relative overflow-hidden border-b border-gray-800 bg-gradient-to-br from-blue-950 via-gray-900 to-gray-950 p-5 sm:p-8">
+        <div className="game-detail-hero relative overflow-hidden border-b border-gray-800 bg-gradient-to-br from-blue-950 via-gray-900 to-gray-950 p-5 sm:p-8">
             <div className="absolute -right-20 -top-28 h-72 w-72 rounded-full bg-blue-500/10 blur-3xl" />
             <div className="relative grid gap-7 md:grid-cols-[220px_1fr] md:items-center">
                 <div className="mx-auto aspect-[3/4] w-full max-w-[220px] overflow-hidden rounded-2xl border border-white/10 bg-gray-800 shadow-2xl shadow-black/40 md:mx-0">
@@ -22,7 +22,7 @@ const GameDetails = ({ game, onEdit, onClose }) => {
                 </div>
                 <div className="min-w-0">
                     <div className="mb-4 flex flex-wrap gap-2"><span className={`rounded-full border px-3 py-1 text-xs font-bold ${statusClass}`}>{game.status}</span>{game.wishlist && <span className="rounded-full border border-pink-400/30 bg-pink-400/10 px-3 py-1 text-xs font-bold text-pink-200">🎯 En lista de deseos</span>}{game.isOnline && <span className="rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-bold text-always-cyan">🌐 Online · No cuenta para progreso</span>}<span className="rounded-full border border-gray-600 bg-gray-800/80 px-3 py-1 text-xs font-semibold text-always-white">{game.platform}</span>{game.pcStore && <span className="rounded-full border border-gray-600 bg-gray-800/80 px-3 py-1 text-xs text-always-white">🛒 {game.pcStore}</span>}{Number(game.hoursPlayed) > 0 && <span className="rounded-full border border-gray-600 bg-gray-800/80 px-3 py-1 text-xs font-semibold text-always-white">⏱️ {Number(game.hoursPlayed)} h</span>}</div>
-                    <h1 className="max-w-2xl text-3xl font-black tracking-tight text-always-white sm:text-4xl">{game.title}</h1>
+                    <h1 className="max-w-2xl break-words text-2xl font-black tracking-tight text-always-white sm:text-4xl">{game.title}</h1>
                     <p className="mt-3 text-sm text-gray-400">Añadido el {new Date(game.createdAt).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
                     <div className="mt-6 flex flex-wrap items-end gap-6">
                         <div><p className="text-xs font-bold uppercase tracking-[0.18em] text-gray-400">Tu puntuación</p><p className="mt-1 text-4xl font-black text-always-yellow">{hasRating ? Number(game.rating).toFixed(1) : '—'}<span className="ml-1 text-base font-medium text-gray-400">/10</span></p></div>
@@ -46,7 +46,7 @@ const GameDetails = ({ game, onEdit, onClose }) => {
 };
 
 const SectionTitle = ({ eyebrow, title }) => <div className="mb-3"><p className="text-[11px] font-bold uppercase tracking-[0.2em] text-blue-400">{eyebrow}</p><h2 className="mt-1 text-lg font-bold text-white">{title}</h2></div>;
-const Info = ({ label, value }) => <div className="rounded-xl border border-gray-700 bg-gray-800/70 p-4"><p className="text-xs text-gray-500">{label}</p><p className="mt-1 truncate text-sm font-bold text-gray-200">{value}</p></div>;
+const Info = ({ label, value }) => <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800/70 p-3 sm:p-4"><p className="text-xs text-gray-500">{label}</p><p className="mt-1 break-words text-sm font-bold text-gray-200">{value}</p></div>;
 const Highlight = ({ icon, title, text, tone }) => <div className={`rounded-xl border p-4 ${tone === 'yellow' ? 'border-yellow-400/20 bg-yellow-400/10' : 'border-purple-400/20 bg-purple-400/10'}`}><span className="text-2xl" aria-hidden="true">{icon}</span><h3 className="mt-2 text-sm font-bold text-white">{title}</h3><p className="mt-1 text-xs leading-5 text-gray-400">{text}</p></div>;
 
 GameDetails.propTypes = { game: PropTypes.object.isRequired, onEdit: PropTypes.func.isRequired, onClose: PropTypes.func.isRequired };

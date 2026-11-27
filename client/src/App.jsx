@@ -18,6 +18,7 @@ import { useCovers } from './hooks/useCovers';
 import { useTheme } from './hooks/useTheme';
 import { useAiSettings } from './hooks/useAiSettings';
 import { useYearGoal } from './hooks/useYearGoal';
+import { apiErrorText } from './utils/apiErrors';
 
 const Statistics = lazy(() => import('./components/Statistics'));
 
@@ -104,14 +105,14 @@ function App() {
             hoursPlayed: form.hoursPlayed === '' ? null : Number(form.hoursPlayed),
             wishlist: Boolean(form.wishlist),
             genres: Array.isArray(form.genres) ? form.genres : [],
-            progress: form.progress === '' ? null : Math.max(0, Math.min(100, Number(form.progress)))
+            progress: form.progress === '' ? 0 : Number(form.progress)
         };
         try {
             if (editingId) await updateGame(editingId, payload, coverFile); else await createGame(payload, coverFile);
             await resetForm(true);
             await Swal.fire({ ...alertBase, title: editingId ? 'Juego actualizado' : 'Juego agregado', icon: 'success', timer: 1400, showConfirmButton: false });
         } catch (requestError) {
-            await Swal.fire({ ...alertBase, title: 'No se pudo guardar', text: requestError.response?.data?.mensaje || requestError.response?.data?.message || 'Comprueba la conexión con la API.', icon: 'error' });
+            await Swal.fire({ ...alertBase, title: 'No se pudo guardar', text: apiErrorText(requestError, 'No se pudo guardar el juego.'), customClass: { htmlContainer: 'whitespace-pre-line text-left' }, icon: 'error' });
         }
     };
 
@@ -121,15 +122,15 @@ function App() {
             setRandomOpen(false);
             await Swal.fire({ ...alertBase, title: '¡A jugar!', text: `"${game.title}" pasa a Jugando.`, icon: 'success', timer: 1400, showConfirmButton: false });
             await reload();
-        } catch {
-            await Swal.fire({ ...alertBase, title: 'No se pudo actualizar', icon: 'error' });
+        } catch (requestError) {
+            await Swal.fire({ ...alertBase, title: 'No se pudo actualizar', text: apiErrorText(requestError, 'No se pudo actualizar el juego.'), customClass: { htmlContainer: 'whitespace-pre-line text-left' }, icon: 'error' });
         }
     };
 
     const removeGame = async (game) => {
         const result = await Swal.fire({ ...alertBase, title: '¿Eliminar juego?', text: `Se eliminará "${game.title}" de tu colección.`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc2626', confirmButtonText: 'Eliminar', cancelButtonText: 'Cancelar' });
         if (!result.isConfirmed) return;
-        try { await deleteGame(game.id); await Swal.fire({ ...alertBase, title: 'Juego eliminado', icon: 'success', timer: 1200, showConfirmButton: false }); } catch { await Swal.fire({ ...alertBase, title: 'No se pudo eliminar', icon: 'error' }); }
+        try { await deleteGame(game.id); await Swal.fire({ ...alertBase, title: 'Juego eliminado', icon: 'success', timer: 1200, showConfirmButton: false }); } catch (requestError) { await Swal.fire({ ...alertBase, title: 'No se pudo eliminar', text: apiErrorText(requestError, 'No se pudo eliminar el juego.'), customClass: { htmlContainer: 'whitespace-pre-line text-left' }, icon: 'error' }); }
     };
 
     const handleFormChange = (updater) => { setForm(updater); setFormDirty(true); };
@@ -143,8 +144,23 @@ function App() {
 
 const Tab = ({ active, label, onClick }) => <button role="tab" aria-selected={active} onClick={onClick} className={`border-b-2 px-5 py-4 text-sm font-bold ${active ? 'border-blue-500 text-blue-400' : 'border-transparent text-gray-400 hover:text-white'}`}>{label}</button>;
 const Loading = () => <div className="py-20 text-center text-gray-400" role="status"><span className="mb-3 inline-block h-8 w-8 animate-spin rounded-full border-4 border-blue-500 border-t-transparent" /><p>Cargando...</p></div>;
-const Pagination = ({ page, totalPages, count, onPage }) => totalPages > 1 && <nav className="mt-10 flex flex-wrap items-center justify-center gap-2" aria-label="Paginación"><button disabled={page === 1} onClick={() => onPage(page - 1)} className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-gray-300 transition hover:border-gray-500 disabled:opacity-40">Anterior</button>{Array.from({ length: totalPages }, (_, index) => index + 1).map((number) => <button key={number} onClick={() => onPage(number)} aria-current={page === number ? 'page' : undefined} className={`rounded-lg px-3.5 py-2 font-medium transition ${page === number ? 'bg-blue-600 text-white shadow-md shadow-blue-900/40' : 'border border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500'}`}>{number}</button>)}<button disabled={page === totalPages} onClick={() => onPage(page + 1)} className="rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-gray-300 transition hover:border-gray-500 disabled:opacity-40">Siguiente</button><span className="w-full text-center text-sm text-gray-500">{count} juegos · página {page} de {totalPages}</span></nav>;
-const GameList = ({ games, onClick, onEdit, onDelete }) => <div className="overflow-x-auto rounded-xl border border-gray-800"><table className="w-full text-left text-sm"><caption className="sr-only">Lista de juegos</caption><thead className="bg-gray-900 text-gray-400"><tr><th className="p-4">Juego</th><th className="p-4">Plataforma</th><th className="p-4">Estado</th><th className="p-4">Año</th><th className="p-4">Rating</th><th className="p-4">Acciones</th></tr></thead><tbody>{games.map((game) => <tr key={game.id} className="border-t border-gray-800 bg-gray-950 transition hover:bg-gray-800/60"><th scope="row" className="p-4 text-white"><button onClick={() => onClick(game)} className="hover:text-blue-400">{game.title}</button></th><td className="p-4 text-gray-300">{game.platform}</td><td className="p-4 text-gray-300">{game.status}</td><td className="p-4 text-blue-300">{getGameTargetYear(game) || '—'}</td><td className="p-4 text-yellow-300">{game.rating ? `${Number(game.rating).toFixed(1)}/10` : '—'}</td><td className="p-4"><button onClick={() => onEdit(game)} className="mr-3 text-blue-300 hover:text-blue-200">Editar</button><button onClick={() => onDelete(game)} className="text-red-300 hover:text-red-200">Eliminar</button></td></tr>)}</tbody></table></div>;
+const Pagination = ({ page, totalPages, count, onPage }) => {
+    if (totalPages <= 1) return null;
+    const start = Math.max(1, Math.min(page - 1, totalPages - 2));
+    const pages = Array.from({ length: Math.min(3, totalPages) }, (_, index) => start + index);
+    return <nav className="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label="Paginación">
+        <button disabled={page === 1} onClick={() => onPage(page - 1)} className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-300 transition hover:border-gray-500 disabled:opacity-40">Anterior</button>
+        {pages[0] > 1 && <span aria-hidden="true" className="text-gray-500">…</span>}
+        {pages.map((number) => <button key={number} onClick={() => onPage(number)} aria-label={`Página ${number}`} aria-current={page === number ? 'page' : undefined} className={`rounded-lg px-3 py-2 text-sm font-medium transition ${page === number ? 'bg-blue-600 text-always-white shadow-md shadow-blue-900/40' : 'border border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500'}`}>{number}</button>)}
+        {pages[pages.length - 1] < totalPages && <span aria-hidden="true" className="text-gray-500">…</span>}
+        <button disabled={page === totalPages} onClick={() => onPage(page + 1)} className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-300 transition hover:border-gray-500 disabled:opacity-40">Siguiente</button>
+        <span className="w-full text-center text-sm text-gray-500">{count} juegos · página {page} de {totalPages}</span>
+    </nav>;
+};
+const GameList = ({ games, onClick, onEdit, onDelete }) => <div className="rounded-xl border border-gray-800">
+    <p className="border-b border-gray-800 px-4 py-2 text-xs text-gray-400 md:hidden">Desliza la tabla para ver todas las columnas →</p>
+    <div className="overflow-x-auto"><table className="w-full min-w-[680px] text-left text-sm"><caption className="sr-only">Lista de juegos</caption><thead className="bg-gray-900 text-gray-400"><tr><th className="p-4">Juego</th><th className="p-4">Plataforma</th><th className="p-4">Estado</th><th className="p-4">Año</th><th className="p-4">Rating</th><th className="p-4">Acciones</th></tr></thead><tbody>{games.map((game) => <tr key={game.id} className="border-t border-gray-800 bg-gray-950 transition hover:bg-gray-800/60"><th scope="row" className="p-4 text-white"><button onClick={() => onClick(game)} className="hover:text-blue-400">{game.title}</button></th><td className="p-4 text-gray-300">{game.platform}</td><td className="p-4 text-gray-300">{game.status}</td><td className="p-4 text-blue-300">{getGameTargetYear(game) || '—'}</td><td className="p-4 text-yellow-300">{game.rating ? `${Number(game.rating).toFixed(1)}/10` : '—'}</td><td className="p-4"><button onClick={() => onEdit(game)} className="mr-3 text-blue-300 hover:text-blue-200">Editar</button><button onClick={() => onDelete(game)} className="text-red-300 hover:text-red-200">Eliminar</button></td></tr>)}</tbody></table></div>
+</div>;
 Tab.propTypes = { active: PropTypes.bool.isRequired, label: PropTypes.string.isRequired, onClick: PropTypes.func.isRequired };
 Pagination.propTypes = { page: PropTypes.number.isRequired, totalPages: PropTypes.number.isRequired, count: PropTypes.number.isRequired, onPage: PropTypes.func.isRequired };
 GameList.propTypes = { games: PropTypes.array.isRequired, onClick: PropTypes.func.isRequired, onEdit: PropTypes.func.isRequired, onDelete: PropTypes.func.isRequired };

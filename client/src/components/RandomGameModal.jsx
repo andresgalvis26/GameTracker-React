@@ -1,6 +1,12 @@
 import PropTypes from 'prop-types';
 import { getGameTargetYear } from '../constants/gameOptions';
 
+const statusStyles = {
+    Jugando: 'bg-blue-600 text-always-white',
+    Completado: 'bg-emerald-600 text-always-white',
+    Backlog: 'bg-amber-500 text-gray-950'
+};
+
 const RandomGameModal = ({ game = null, onReroll, onPlay, onOpen, onClose }) => {
     if (!game) {
         return <div className="p-8 text-center text-gray-400">
@@ -18,10 +24,10 @@ const RandomGameModal = ({ game = null, onReroll, onPlay, onOpen, onClose }) => 
             </div>
             <div className="min-w-0 text-center sm:text-left">
                 <p className="text-xs font-bold uppercase tracking-[0.2em] text-purple-400">Tu azar ha dicho...</p>
-                <h3 className="mt-2 text-2xl font-black text-white">{game.title}</h3>
+                <h3 className="mt-2 break-words text-2xl font-black text-white">{game.title}</h3>
                 <div className="mt-3 flex flex-wrap justify-center gap-2 sm:justify-start">
                     <span className="rounded-full bg-gray-800 px-3 py-1 text-xs font-semibold text-gray-300">{game.platform}</span>
-                    <span className="rounded-full bg-blue-500/15 px-3 py-1 text-xs font-semibold text-blue-300">{game.status}</span>
+                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[game.status] || 'bg-gray-700 text-gray-200'}`}>{game.status}</span>
                     {getGameTargetYear(game) && <span className="rounded-full bg-gray-800 px-3 py-1 text-xs text-gray-400">{getGameTargetYear(game)}</span>}
                 </div>
                 {game.description && <p className="mt-4 line-clamp-3 text-sm leading-6 text-gray-400">{game.description}</p>}

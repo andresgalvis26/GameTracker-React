@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import { authApi } from '../services/api';
+import { apiErrorText } from '../utils/apiErrors';
 
 const Login = ({ onLogin }) => {
     const [credentials, setCredentials] = useState({
@@ -23,7 +24,9 @@ const Login = ({ onLogin }) => {
 
             onLogin(token);
         } catch (err) {
-            const msg = err.response?.data?.message || err.message || 'Error al iniciar sesión';
+            const msg = err.response || !err.message || err.message === 'Network Error'
+                ? apiErrorText(err, 'Error al iniciar sesión')
+                : err.message;
             setError(msg);
         } finally {
             setIsLoading(false);
@@ -40,7 +43,7 @@ const Login = ({ onLogin }) => {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 flex items-center justify-center p-4">
+        <div className="login-screen min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 flex items-center justify-center p-4">
             <div className="w-full max-w-md">
                 {/* Logo/Header */}
                 <div className="text-center mb-8">

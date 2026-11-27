@@ -65,7 +65,7 @@ const Statistics = ({ games }) => {
     const trackableGames = games.filter((game) => !game.isOnline);
     // Colores para los gráficos
     const PLATFORM_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#F97316', '#06B6D4', '#EC4899'];
-    const STATUS_COLORS = { Backlog: '#F59E0B', Jugando: '#10B981', Completado: '#3B82F6', 'Sin especificar': '#6B7280' };
+    const STATUS_COLORS = { Backlog: '#F59E0B', Jugando: '#2563EB', Completado: '#059669', 'Sin especificar': '#6B7280' };
     const RATING_COLORS = ['#EF4444', '#F97316', '#F59E0B', '#84CC16', '#10B981'];
 
     // Calcular datos para gráfico de plataformas
@@ -203,7 +203,7 @@ const Statistics = ({ games }) => {
     return (
         <div className="space-y-8">
             {/* Estadísticas Principales */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
                 <StatCard 
                     title="Promedio General"
                     value={`${averageRating.toFixed(1)}/10`}
@@ -246,9 +246,9 @@ const Statistics = ({ games }) => {
             </div>
 
             {/* Gráficos principales en dos columnas */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-8">
                 {/* Distribución por Plataformas */}
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                     <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                         🖥️ Distribución por Plataformas
                     </h3>
@@ -258,11 +258,9 @@ const Statistics = ({ games }) => {
                                 data={platformChartData}
                                 cx="50%"
                                 cy="50%"
-                                outerRadius={100}
+                                outerRadius={80}
                                 fill="#8884d8"
                                 dataKey="count"
-                                label={({name, percentage}) => `${name} (${percentage}%)`}
-                                labelLine={false}
                             >
                                 {platformChartData.map((entry, index) => (
                                     <Cell key={`cell-${index}`} fill={PLATFORM_COLORS[index % PLATFORM_COLORS.length]} />
@@ -271,15 +269,16 @@ const Statistics = ({ games }) => {
                             <Tooltip content={<CustomTooltip />} />
                         </PieChart>
                     </ResponsiveContainer>
+                    <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-300">{platformChartData.map((entry, index) => <span key={entry.name} className="rounded-lg bg-gray-700 px-2 py-1"><span className="mr-1" style={{ color: PLATFORM_COLORS[index % PLATFORM_COLORS.length] }}>●</span>{entry.name}: {entry.percentage}%</span>)}</div>
                 </div>
 
                 {/* Distribución por Estados */}
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                     <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                         📊 Estado de la Colección
                     </h3>
                     <ResponsiveContainer width="100%" height={300}>
-                        <BarChart data={statusChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
+                        <BarChart data={statusChartData} margin={{ top: 20, right: 5, left: -20, bottom: 5 }}>
                             <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
                             <XAxis dataKey="name" tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
                             <YAxis tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
@@ -295,10 +294,10 @@ const Statistics = ({ games }) => {
             </div>
 
             {/* Gráficos secundarios */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-8">
                 {/* Distribución de Ratings */}
                 {ratingDistributionData.length > 0 && (
-                    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                         <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                             ⭐ Distribución de Calificaciones
                         </h3>
@@ -319,7 +318,7 @@ const Statistics = ({ games }) => {
                 )}
 
                 {/* Juegos Agregados por Mes */}
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                     <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                         📈 Actividad Mensual (Últimos 8 meses)
                     </h3>
@@ -349,10 +348,10 @@ const Statistics = ({ games }) => {
             </div>
 
             {/* Estadísticas adicionales */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2 xl:gap-8">
                 {/* Rating Promedio por Plataforma */}
                 {ratingChartData.length > 0 && (
-                    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                         <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                             🏆 Rating Promedio por Plataforma
                         </h3>
@@ -370,7 +369,7 @@ const Statistics = ({ games }) => {
 
                 {/* Distribución tiendas PC */}
                 {pcStoreChartData.length > 0 && (
-                    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                    <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                         <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
                             🛒 Tiendas PC Favoritas
                         </h3>
@@ -383,7 +382,6 @@ const Statistics = ({ games }) => {
                                     outerRadius={80}
                                     fill="#8884d8"
                                     dataKey="count"
-                                    label={({store, percentage}) => `${store} (${percentage}%)`}
                                 >
                                     {pcStoreChartData.map((entry, index) => (
                                         <Cell key={`cell-${index}`} fill={PLATFORM_COLORS[index % PLATFORM_COLORS.length]} />
@@ -392,37 +390,38 @@ const Statistics = ({ games }) => {
                                 <Tooltip content={<CustomTooltip />} />
                             </PieChart>
                         </ResponsiveContainer>
+                        <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-300">{pcStoreChartData.map((entry, index) => <span key={entry.store} className="rounded-lg bg-gray-700 px-2 py-1"><span className="mr-1" style={{ color: PLATFORM_COLORS[index % PLATFORM_COLORS.length] }}>●</span>{entry.store}: {entry.percentage}%</span>)}</div>
                     </div>
                 )}
             </div>
 
             {/* Top Juegos */}
             {topRatedGames.length > 0 && (
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
+                <div className="min-w-0 rounded-xl border border-gray-700 bg-gray-800 p-4 sm:p-6">
                     <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
                         🌟 Top 5 Juegos Mejor Puntuados
                     </h3>
                     <div className="space-y-4">
                         {topRatedGames.map((game, index) => (
-                            <div key={index} className="flex items-center justify-between rounded-lg border border-gray-600 bg-gray-700 p-4 transition hover:border-blue-400/40">
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg ${
+                            <div key={index} className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-gray-600 bg-gray-700 p-3 transition hover:border-blue-400/40 sm:gap-4 sm:p-4">
+                                <div className="flex min-w-0 items-center gap-2 sm:gap-4">
+                                    <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-lg font-bold text-always-white sm:h-10 sm:w-10 ${
                                         index === 0 ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 
                                         index === 1 ? 'bg-gradient-to-r from-gray-300 to-gray-500' : 
                                         index === 2 ? 'bg-gradient-to-r from-orange-400 to-orange-600' : 'bg-gradient-to-r from-blue-400 to-blue-600'
                                     }`}>
                                         {index + 1}
                                     </div>
-                                    <div>
-                                        <p className="text-always-white font-semibold" title={game.fullTitle}>{game.title}</p>
+                                    <div className="min-w-0">
+                                        <p className="truncate font-semibold text-gray-200" title={game.fullTitle}>{game.title}</p>
                                         <p className="text-gray-300 text-sm flex items-center gap-2">
                                             <span className="bg-gray-600 px-2 py-1 rounded text-xs">{game.platform}</span>
                                         </p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex shrink-0 items-center gap-1 sm:gap-2">
                                     <span className="text-yellow-400 text-lg">⭐</span>
-                                    <span className="text-always-white font-bold text-xl">{game.rating}</span>
+                                    <span className="text-xl font-bold text-gray-200">{game.rating}</span>
                                     <span className="text-gray-400">/10</span>
                                 </div>
                             </div>

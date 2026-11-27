@@ -35,14 +35,15 @@ html[data-theme='light'] .bg-gray-900 { background-color: #ffffff; }
 html[data-theme='light'] .bg-gray-800 { background-color: #ffffff; }
 html[data-theme='light'] .bg-gray-700 { background-color: #eef2f7; }
 html[data-theme='light'] .bg-gray-700\/60 { background-color: rgb(238 242 247 / 0.6); }
+html[data-theme='light'] .bg-gray-700\/80 { background-color: rgb(238 242 247 / 0.8); }
 html[data-theme='light'] .bg-gray-600 { background-color: #e2e8f0; }
 html[data-theme='light'] .bg-gray-950\/70 { background-color: rgb(245 247 251 / 0.7); }
 html[data-theme='light'] .bg-gray-900\/95 { background-color: rgb(255 255 255 / 0.95); }
 html[data-theme='light'] .bg-gray-900\/70 { background-color: rgb(255 255 255 / 0.7); }
+html[data-theme='light'] .bg-gray-900\/50 { background-color: rgb(255 255 255 / 0.5); }
 html[data-theme='light'] .bg-gray-800\/70 { background-color: rgb(255 255 255 / 0.7); }
 html[data-theme='light'] .bg-gray-800\/80 { background-color: rgb(255 255 255 / 0.8); }
 html[data-theme='light'] .bg-gray-800\/40 { background-color: rgb(255 255 255 / 0.4); }
-html[data-theme='light'] .bg-gray-950 { background-color: #f5f7fb; }
 
 /* Borders */
 html[data-theme='light'] .border-gray-800 { border-color: #e2e8f0; }
@@ -56,14 +57,12 @@ html[data-theme='light'] .text-white { color: #0f172a; }
 html[data-theme='light'] .bg-blue-600.text-white,
 html[data-theme='light'] .bg-blue-500.text-white,
 html[data-theme='light'] .bg-emerald-500.text-white,
+html[data-theme='light'] .bg-emerald-600.text-white,
 html[data-theme='light'] .bg-purple-500.text-white,
 html[data-theme='light'] .bg-cyan-500\/90.text-white,
-html[data-theme='light'] .bg-amber-500.text-white,
 html[data-theme='light'] .bg-red-600.text-white,
 html[data-theme='light'] .bg-blue-600,
 html[data-theme='light'] .bg-blue-500 { color: #ffffff; }
-html[data-theme='light'] .bg-gray-800 .text-white,
-html[data-theme='light'] .bg-gray-900 .text-white { color: #0f172a; }
 
 /* Secondary text → light mode */
 html[data-theme='light'] .text-gray-300 { color: #334155; }
@@ -76,16 +75,23 @@ html[data-theme='light'] ::placeholder { color: #94a3b8; }
 /* Accent text → light mode (mejor contraste sobre fondos claros) */
 html[data-theme='light'] .text-blue-200 { color: #1e40af; }
 html[data-theme='light'] .text-blue-300 { color: #1d4ed8; }
+html[data-theme='light'] .text-blue-400 { color: #1d4ed8; }
 html[data-theme='light'] .text-cyan-200 { color: #155e75; }
 html[data-theme='light'] .text-cyan-300 { color: #0e7490; }
 html[data-theme='light'] .text-yellow-300 { color: #b45309; }
 html[data-theme='light'] .text-yellow-400 { color: #a16207; }
 html[data-theme='light'] .text-amber-200 { color: #92400e; }
+html[data-theme='light'] .text-amber-300 { color: #92400e; }
 html[data-theme='light'] .text-emerald-200,
 html[data-theme='light'] .text-emerald-300 { color: #047857; }
 html[data-theme='light'] .text-green-400 { color: #15803d; }
 html[data-theme='light'] .text-orange-400 { color: #c2410c; }
 html[data-theme='light'] .text-red-300 { color: #dc2626; }
+html[data-theme='light'] .text-red-200 { color: #b91c1c; }
+html[data-theme='light'] .text-purple-200,
+html[data-theme='light'] .text-purple-300,
+html[data-theme='light'] .text-purple-400 { color: #7e22ce; }
+html[data-theme='light'] .text-pink-200 { color: #9d174d; }
 html[data-theme='light'] .text-indigo-200,
 html[data-theme='light'] .text-indigo-100 { color: #e0e7ff; }
 
@@ -96,6 +102,16 @@ html[data-theme='light'] textarea { color: #0f172a; }
 html[data-theme='light'] select option { background-color: #ffffff; color: #0f172a; }
 
 html[data-theme='light'] .game-card { box-shadow: 0 12px 30px rgb(15 23 42 / 0.08); }
+html[data-theme='light'] .game-card .text-gray-400,
+html[data-theme='light'] .game-card .text-gray-500 { color: #475569; }
+/* La cabecera de la ficha permanece oscura también en el tema claro. */
+html[data-theme='light'] .game-detail-hero .bg-gray-800\/80 { background-color: rgb(31 41 55 / 0.9); }
+html[data-theme='light'] .game-detail-hero .text-gray-400 { color: #cbd5e1; }
+html[data-theme='light'] .game-detail-hero .text-blue-200 { color: #bfdbfe; }
+html[data-theme='light'] .game-detail-hero .text-amber-200 { color: #fde68a; }
+html[data-theme='light'] .game-detail-hero .text-pink-200 { color: #fbcfe8; }
+html[data-theme='light'] .login-screen .text-blue-200 { color: #bfdbfe; }
+html[data-theme='light'] .login-screen .text-red-200 { color: #fecaca; }
 html[data-theme='light'] .shadow-black\/10 { --tw-shadow-color: rgb(15 23 42 / 0.08); }
 
 /* Helpers: texto que SIEMPRE debe ser blanco (degradados, overlays, login) */

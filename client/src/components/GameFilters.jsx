@@ -2,6 +2,12 @@ import PropTypes from 'prop-types';
 import DataTools from './DataTools';
 import { GENRES, PC_STORES, PLATFORMS, STATUSES } from '../constants/gameOptions';
 
+const activeStatusStyles = {
+    Jugando: 'border-blue-500 bg-blue-600 text-always-white',
+    Completado: 'border-emerald-500 bg-emerald-600 text-always-white',
+    Backlog: 'border-amber-500 bg-amber-500 text-gray-950'
+};
+
 const GameFilters = ({ filters, games, filteredGames, showFilters, onToggle, onUpdate, onClear, sortBy, sortOrder, onSortBy, onToggleSort, resultCount, totalCount }) => (
     <section className="mb-8 rounded-2xl border border-gray-800 bg-gray-900/70 p-4 shadow-sm sm:p-5" aria-labelledby="filters-title">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -9,7 +15,7 @@ const GameFilters = ({ filters, games, filteredGames, showFilters, onToggle, onU
                 <h2 id="filters-title" className="text-xl font-bold">Buscar y filtrar</h2>
                 <span className="rounded-full bg-gray-800 px-2.5 py-1 text-sm text-gray-400" aria-live="polite">{resultCount} de {totalCount}</span>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex w-full flex-wrap gap-2 sm:w-auto">
                 <DataTools games={games} filteredGames={filteredGames} />
                 <button onClick={onClear} className="rounded-lg border border-gray-700 bg-gray-800 px-3 py-2 text-sm text-gray-300 transition hover:border-gray-500 hover:text-white">Limpiar</button>
                 <button onClick={onToggle} aria-expanded={showFilters} aria-controls="advanced-filters" className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-500">{showFilters ? 'Ocultar filtros' : 'Mostrar filtros'}</button>
@@ -17,14 +23,14 @@ const GameFilters = ({ filters, games, filteredGames, showFilters, onToggle, onU
         </div>
         <label htmlFor="game-search" className="sr-only">Buscar juegos</label>
         <input id="game-search" type="search" value={filters.searchText} onChange={(event) => onUpdate({ searchText: event.target.value })} placeholder="Buscar por título, descripción o género..." className="w-full rounded-xl border border-gray-700 bg-gray-800 p-3 text-white transition focus:border-blue-500" />
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {['', ...STATUSES, 'wishlist'].map((status) => (
                 <button
                     key={status || 'all'}
                     onClick={() => (status === 'wishlist' ? onUpdate({ wishlist: filters.wishlist === 'true' ? '' : 'true', status: '' }) : onUpdate({ status, wishlist: '' }))}
-                    className={`rounded-full border px-3.5 py-1.5 text-sm font-medium transition ${status === 'wishlist'
+                    className={`shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium transition ${status === 'wishlist'
                         ? filters.wishlist === 'true' ? 'border-pink-500 bg-pink-600 text-white' : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-pink-400/60 hover:text-white'
-                        : filters.status === status && !filters.wishlist ? 'border-blue-500 bg-blue-600 text-white' : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500 hover:text-white'}`}
+                        : filters.status === status && !filters.wishlist ? activeStatusStyles[status] || 'border-blue-500 bg-blue-600 text-always-white' : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-gray-500 hover:text-white'}`}
                 >{status === 'wishlist' ? '🎯 Deseados' : status || 'Todos'}</button>
             ))}
         </div>

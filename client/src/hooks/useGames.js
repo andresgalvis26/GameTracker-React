@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { gamesApi } from '../services/api';
-
-const getErrorMessage = (error, fallback) => error.response?.data?.mensaje || error.response?.data?.message || fallback;
+import { apiErrorText } from '../utils/apiErrors';
 
 export const useGames = (isAuthenticated) => {
     const [games, setGames] = useState([]);
@@ -16,7 +15,7 @@ export const useGames = (isAuthenticated) => {
             const response = await gamesApi.list();
             setGames(response.data);
         } catch (requestError) {
-            setError(getErrorMessage(requestError, 'No se pudo cargar la colección.'));
+            setError(apiErrorText(requestError, 'No se pudo cargar la colección.'));
         } finally {
             setIsLoading(false);
         }
@@ -28,7 +27,7 @@ export const useGames = (isAuthenticated) => {
         setIsLoading(true);
         gamesApi.list()
             .then((response) => { if (!cancelled) setGames(response.data); })
-            .catch((requestError) => { if (!cancelled) setError(getErrorMessage(requestError, 'No se pudo cargar la colección.')); })
+            .catch((requestError) => { if (!cancelled) setError(apiErrorText(requestError, 'No se pudo cargar la colección.')); })
             .finally(() => { if (!cancelled) setIsLoading(false); });
         return () => { cancelled = true; };
     }, [isAuthenticated]);

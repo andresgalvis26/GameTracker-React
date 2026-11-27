@@ -38,7 +38,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                     </div>
 
                     {/* Estadísticas del centro (solo desktop) */}
-                    <div className="hidden md:flex items-center space-x-6">
+                    <div className="hidden xl:flex items-center space-x-4">
                         <div className="flex items-center space-x-4 text-sm">
                             <div className="text-center">
                                 <div className="text-2xl font-bold text-white">{totalGames}</div>
@@ -53,7 +53,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                             </div>
 
                             <div className="text-center">
-                                <div className="text-2xl font-bold text-yellow-400">{gamesPlaying}</div>
+                                <div className="text-2xl font-bold text-blue-400">{gamesPlaying}</div>
                                 <div className="text-gray-400">Jugando</div>
                             </div>
 
@@ -102,10 +102,10 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                     )}
 
                     {/* Botón de menú móvil */}
-                    <div className="md:hidden">
+                    <div className="xl:hidden">
                         <button
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="text-gray-400 hover:text-white focus:outline-none focus:text-white p-2"
+                            className="rounded-lg p-2 text-gray-300 hover:bg-gray-700 hover:text-white"
                             aria-expanded={isMenuOpen}
                             aria-controls="mobile-menu"
                             aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
@@ -121,10 +121,10 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                     </div>
 
                     {/* Acciones del lado derecho (solo desktop) */}
-                    <div className="hidden md:flex items-center space-x-3">
+                    <div className="hidden xl:flex items-center space-x-2">
                         <button type="button" onClick={onOpenSettings} className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-300 hover:border-blue-400 hover:text-white" aria-label="Configuración de IA" title="Configuración de IA">⚙️</button>
                         <button type="button" onClick={onToggleTheme} className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-300 hover:border-blue-400 hover:text-white" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'} title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>{theme === 'dark' ? '☀️' : '🌙'}</button>
-                        <div className="hidden text-right lg:block">
+                        <div className="hidden text-right 2xl:block">
                             <div className="text-sm text-gray-400">¡Sigue jugando!</div>
                             <div className="text-xs text-gray-500">
                                 {new Date().toLocaleDateString('es-ES', {
@@ -150,7 +150,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
 
                 {/* Menú móvil expandible */}
                 {isMenuOpen && (
-                    <div id="mobile-menu" className="md:hidden">
+                    <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto pb-3 xl:hidden">
                         <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-900 rounded-lg mt-2">
                             {/* Estadísticas móviles */}
                             <div className="grid grid-cols-2 gap-4 p-3">
@@ -163,17 +163,17 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                                     <div className="text-xs text-gray-400">Completados</div>
                                 </div>
                                 <div className="text-center bg-gray-800 rounded-lg p-3">
-                                    <div className="text-xl font-bold text-yellow-400">{gamesPlaying}</div>
+                                    <div className="text-xl font-bold text-blue-400">{gamesPlaying}</div>
                                     <div className="text-xs text-gray-400">Jugando</div>
                                 </div>
                                 <div className="text-center bg-gray-800 rounded-lg p-3">
                                     <div className="text-xl font-bold text-orange-400">{gamesBacklog}</div>
                                     <div className="text-xs text-gray-400">En espera</div>
                                 </div>
-                                <div className="text-center bg-gray-800 rounded-lg p-3">
+                                <button type="button" onClick={() => { setGoalDraft(yearGoal ? String(yearGoal) : ''); setIsGoalOpen(true); setIsMenuOpen(false); }} className="rounded-lg bg-gray-800 p-3 text-center hover:ring-1 hover:ring-purple-400" aria-label="Editar meta del año">
                                     <div className="text-xl font-bold text-purple-300">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''}</div>
                                     <div className="text-xs text-gray-400">Meta {new Date().getFullYear()}</div>
-                                </div>
+                                </button>
                             </div>
 
                             {/* Progreso móvil */}
