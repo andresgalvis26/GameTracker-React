@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 
 const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesBacklog, theme, onToggleTheme, onOpenSettings, onLogout, yearGoal = null, completedThisYear, onSetYearGoal }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [goalDraft, setGoalDraft] = useState('');
     const [isGoalOpen, setIsGoalOpen] = useState(false);
+    const menuButtonRef = useRef(null);
+    const goalButtonRef = useRef(null);
+    const closeGoal = () => {
+        setIsGoalOpen(false);
+        requestAnimationFrame(() => {
+            const target = goalButtonRef.current?.getClientRects().length ? goalButtonRef.current : menuButtonRef.current;
+            target?.focus();
+        });
+    };
 
     const getCompletionPercentage = () => {
         if (trackedTotal === 0) return 0;
@@ -17,7 +26,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
         event.preventDefault();
         const value = Number(goalDraft);
         onSetYearGoal(Number.isFinite(value) && value > 0 ? Math.floor(value) : null);
-        setIsGoalOpen(false);
+        closeGoal();
     };
 
     return (
@@ -65,7 +74,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                             <div className="h-8 w-px bg-gray-600"></div>
 
                             <div className="text-center">
-                                <button type="button" onClick={() => { setGoalDraft(yearGoal ? String(yearGoal) : ''); setIsGoalOpen((open) => !open); }} className="rounded-lg px-1 hover:bg-gray-700/50" title="Editar meta del año" aria-expanded={isGoalOpen}>
+                                <button ref={goalButtonRef} type="button" onClick={() => { setGoalDraft(yearGoal ? String(yearGoal) : ''); setIsGoalOpen((open) => !open); }} className="rounded-lg px-1 hover:bg-gray-700/50" title="Editar meta del año" aria-expanded={isGoalOpen} aria-controls="goal-editor">
                                     <div className="text-2xl font-bold text-purple-300">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''}</div>
                                     <div className="text-gray-400">Meta {new Date().getFullYear()}</div>
                                 </button>
@@ -76,7 +85,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                         <div className="flex flex-col items-center">
                             <div className="text-xs text-gray-400 mb-1">Progreso jugable</div>
                             <div className="flex items-center space-x-2">
-                                <div className="w-24 bg-gray-700 rounded-full h-2 overflow-hidden">
+                                <div className="w-24 bg-gray-700 rounded-full h-2 overflow-hidden" role="progressbar" aria-label="Progreso jugable" aria-valuemin="0" aria-valuemax="100" aria-valuenow={getCompletionPercentage()}>
                                     <div
                                         className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full transition-all duration-500"
                                         style={{ width: `${getCompletionPercentage()}%` }}
@@ -90,13 +99,13 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                     </div>
 
                     {isGoalOpen && (
-                        <form onSubmit={saveGoal} className="absolute right-4 top-16 z-50 w-64 rounded-xl border border-gray-700 bg-gray-900 p-4 shadow-2xl">
+                        <form id="goal-editor" onSubmit={saveGoal} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); closeGoal(); } }} className="absolute right-4 top-16 z-50 w-64 rounded-xl border border-gray-700 bg-gray-900 p-4 shadow-2xl">
                             <label htmlFor="year-goal" className="block text-xs font-bold uppercase tracking-wider text-purple-300">Meta de juegos {new Date().getFullYear()}</label>
                             <input id="year-goal" type="number" min="1" max="999" value={goalDraft} onChange={(event) => setGoalDraft(event.target.value)} placeholder="Ej. 12" className="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-white" autoFocus />
                             {yearGoal > 0 && <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-800"><div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all" style={{ width: `${goalPercent}%` }} /></div>}
                             <div className="mt-3 flex gap-2">
                                 <button type="submit" className="flex-1 rounded-lg bg-purple-600 px-3 py-2 text-xs font-bold text-white hover:bg-purple-500">Guardar</button>
-                                <button type="button" onClick={() => { onSetYearGoal(null); setIsGoalOpen(false); }} className="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-400 hover:text-white">Quitar</button>
+                                <button type="button" onClick={() => { onSetYearGoal(null); closeGoal(); }} className="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-400 hover:text-white">Quitar</button>
                             </div>
                         </form>
                     )}
@@ -104,6 +113,8 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                     {/* Botón de menú móvil */}
                     <div className="xl:hidden">
                         <button
+                            ref={menuButtonRef}
+                            type="button"
                             onClick={() => setIsMenuOpen(!isMenuOpen)}
                             className="rounded-lg p-2 text-gray-300 hover:bg-gray-700 hover:text-white"
                             aria-expanded={isMenuOpen}
@@ -150,7 +161,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
 
                 {/* Menú móvil expandible */}
                 {isMenuOpen && (
-                    <div id="mobile-menu" className="max-h-[calc(100dvh-4rem)] overflow-y-auto pb-3 xl:hidden">
+                    <div id="mobile-menu" onKeyDown={(event) => { if (event.key === 'Escape') { setIsMenuOpen(false); menuButtonRef.current?.focus(); } }} className="max-h-[calc(100dvh-4rem)] overflow-y-auto pb-3 xl:hidden">
                         <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-900 rounded-lg mt-2">
                             {/* Estadísticas móviles */}
                             <div className="grid grid-cols-2 gap-4 p-3">
@@ -181,7 +192,7 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
                                 <div className="text-center">
                                     <div className="text-sm text-gray-400 mb-2">Progreso jugable</div>
                                     <div className="flex items-center justify-center space-x-3">
-                                        <div className="flex-1 bg-gray-700 rounded-full h-3">
+                                        <div className="flex-1 bg-gray-700 rounded-full h-3" role="progressbar" aria-label="Progreso jugable" aria-valuemin="0" aria-valuemax="100" aria-valuenow={getCompletionPercentage()}>
                                             <div
                                                 className="bg-gradient-to-r from-blue-500 to-green-500 h-3 rounded-full transition-all duration-500"
                                                 style={{ width: `${getCompletionPercentage()}%` }}

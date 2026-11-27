@@ -270,6 +270,7 @@ const Statistics = ({ games }) => {
                         </PieChart>
                     </ResponsiveContainer>
                     <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-300">{platformChartData.map((entry, index) => <span key={entry.name} className="rounded-lg bg-gray-700 px-2 py-1"><span className="mr-1" style={{ color: PLATFORM_COLORS[index % PLATFORM_COLORS.length] }}>●</span>{entry.name}: {entry.percentage}%</span>)}</div>
+                    <p className="sr-only">{platformChartData.map(({ name, count }) => `${name}: ${count} juegos`).join('; ') || 'Sin datos de plataformas'}</p>
                 </div>
 
                 {/* Distribución por Estados */}
@@ -290,6 +291,7 @@ const Statistics = ({ games }) => {
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
+                    <p className="sr-only">{statusChartData.map(({ name, count }) => `${name}: ${count} juegos`).join('; ') || 'Sin datos de estados'}</p>
                 </div>
             </div>
 
@@ -314,6 +316,7 @@ const Statistics = ({ games }) => {
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
+                        <p className="sr-only">{ratingDistributionData.map(({ range, count }) => `${range}: ${count} juegos`).join('; ')}</p>
                     </div>
                 )}
 
@@ -344,6 +347,7 @@ const Statistics = ({ games }) => {
                             />
                         </AreaChart>
                     </ResponsiveContainer>
+                    <p className="sr-only">{last8Months.map(({ month, games: count }) => `${month}: ${count} juegos`).join('; ')}</p>
                 </div>
             </div>
 
@@ -364,6 +368,7 @@ const Statistics = ({ games }) => {
                                 <Bar dataKey="rating" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
+                        <p className="sr-only">{ratingChartData.map(({ platform, rating }) => `${platform}: ${rating} de 10`).join('; ')}</p>
                     </div>
                 )}
 
@@ -391,6 +396,7 @@ const Statistics = ({ games }) => {
                             </PieChart>
                         </ResponsiveContainer>
                         <div className="mt-3 flex flex-wrap gap-2 text-xs text-gray-300">{pcStoreChartData.map((entry, index) => <span key={entry.store} className="rounded-lg bg-gray-700 px-2 py-1"><span className="mr-1" style={{ color: PLATFORM_COLORS[index % PLATFORM_COLORS.length] }}>●</span>{entry.store}: {entry.percentage}%</span>)}</div>
+                        <p className="sr-only">{pcStoreChartData.map(({ store, count }) => `${store}: ${count} juegos`).join('; ')}</p>
                     </div>
                 )}
             </div>

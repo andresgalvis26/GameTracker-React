@@ -5,6 +5,7 @@ import { PC_STORES, PLATFORMS, STATUSES, GENRES } from '../constants/gameOptions
 import { generate, looksLikeReasoning, sanitizeAiText } from '../services/aiService';
 
 const isPerGameCover = (key) => /(^|\/)game-covers\/[^/]+\//.test(key) || key.startsWith('uploads/games/');
+const errorFieldIds = { title: 'game-title', rating: 'rating', imageUrl: 'image-url', coverFile: 'cover-file', hoursPlayed: 'hours-played', progress: 'progress' };
 
 const spanishish = (value) => /[áéíóñ¿¡]|\b(de|la|el|los|las|que|por|para|con|una|un|juego|aventura|historia|mecánicas)\b/i.test(String(value || ''));
 
@@ -26,6 +27,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
     const [coverPreview, setCoverPreview] = useState('');
     const [aiStatus, setAiStatus] = useState('');
     const descriptionRef = useRef(null);
+    const errorSummaryRef = useRef(null);
     const update = (changes) => {
         onChange((current) => ({ ...current, ...changes }));
         setErrors((current) => ({ ...current, ...Object.fromEntries(Object.keys(changes).map((key) => [key, ''])) }));
@@ -164,11 +166,12 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
         if (form.hoursPlayed !== '' && (!Number.isFinite(Number(form.hoursPlayed)) || Number(form.hoursPlayed) < 0)) nextErrors.hoursPlayed = 'Las horas deben ser un número positivo.';
         if (form.progress !== '' && (!Number.isInteger(Number(form.progress)) || Number(form.progress) < 0 || Number(form.progress) > 100)) nextErrors.progress = 'El progreso debe ser un número entero entre 0 y 100.';
         setErrors(nextErrors);
-        if (!Object.keys(nextErrors).length) onSubmit(event);
+        if (Object.keys(nextErrors).length) requestAnimationFrame(() => errorSummaryRef.current?.focus());
+        else onSubmit(event);
     };
 
     return <form onSubmit={validateAndSubmit} className="bg-gray-900" noValidate>
-        {Object.keys(errors).some((field) => errors[field]) && <div className="m-4 rounded-lg border border-red-500/50 bg-red-500/10 p-4 text-sm text-red-200" role="alert"><p className="font-semibold">Revisa estos datos antes de guardar:</p><ul className="mt-2 list-disc pl-5">{Object.entries(errors).filter(([, message]) => message).map(([field, message]) => <li key={field}>{message}</li>)}</ul></div>}
+        {Object.keys(errors).some((field) => errors[field]) && <div ref={errorSummaryRef} tabIndex="-1" className="m-4 rounded-lg border border-red-500/50 bg-red-500/10 p-4 text-sm text-red-200" role="alert"><p className="font-semibold">Revisa estos datos antes de guardar:</p><ul className="mt-2 list-disc pl-5">{Object.entries(errors).filter(([, message]) => message).map(([field, message]) => <li key={field}><button type="button" className="text-left underline underline-offset-2" onClick={() => document.getElementById(errorFieldIds[field])?.focus()}>{message}</button></li>)}</ul></div>}
         <div className="grid gap-0 lg:grid-cols-[280px_1fr]">
             <aside className="border-b border-gray-800 bg-gray-950/70 p-5 lg:border-b-0 lg:border-r">
                 <SectionKicker>Portada</SectionKicker>
@@ -176,7 +179,13 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
                     <img src={imageError || !previewSrc ? '/GameTracker.ico' : previewSrc} alt={previewSrc ? 'Previsualización de la portada' : 'Sin portada seleccionada'} className="h-full w-full object-cover" onError={() => setImageError(true)} />
                     {previewSrc && <button type="button" onClick={() => { update({ imageUrl: '', imageKey: '', coverFile: null }); setImageError(false); }} className="absolute right-2 top-2 rounded-lg bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-black">Quitar</button>}
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg bg-gray-800 p-1 text-xs"><button type="button" onClick={() => setCoverMode('library')} className={`rounded-md px-2 py-2 transition ${coverMode === 'library' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>Biblioteca</button><button type="button" onClick={() => setCoverMode('upload')} className={`rounded-md px-2 py-2 transition ${coverMode === 'upload' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>Subir</button><button type="button" onClick={() => setCoverMode('url')} className={`rounded-md px-2 py-2 transition ${coverMode === 'url' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>URL</button></div>
+                <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg bg-gray-800 p-1 text-xs" role="group" aria-label="Origen de la portada">
+                    {[
+                        { mode: 'library', label: 'Biblioteca' },
+                        { mode: 'upload', label: 'Subir' },
+                        { mode: 'url', label: 'URL' }
+                    ].map(({ mode, label }) => <button key={mode} type="button" aria-pressed={coverMode === mode} onClick={() => setCoverMode(mode)} className={`rounded-md px-2 py-2 transition ${coverMode === mode ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>{label}</button>)}
+                </div>
                 {coverMode === 'url' && <div className="mt-3"><label htmlFor="image-url" className="text-xs text-gray-400">URL o ruta personalizada</label><input id="image-url" type="text" value={form.imageUrl} onChange={(event) => { setImageError(false); update({ imageUrl: event.target.value, imageKey: '', coverFile: null }); }} placeholder="https://.../portada.jpg" className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-sm text-white" />{errors.imageUrl && <ErrorMessage>{errors.imageUrl}</ErrorMessage>}</div>}
                 {coverMode === 'upload' && <div className="mt-3"><label htmlFor="cover-file" className="text-xs text-gray-400">Subir imagen (JPG, PNG o WebP · máx 5 MB)</label><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setImageError(false); update({ coverFile: event.target.files?.[0] || null, imageKey: '', imageUrl: '' }); }} className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-sm text-white file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-3 file:py-1 file:text-white" />{form.coverFile && <p className="mt-1 text-xs text-gray-400">{form.coverFile.name}</p>}{errors.coverFile && <ErrorMessage>{errors.coverFile}</ErrorMessage>}</div>}
                 {coverMode === 'library' && <div className="mt-3"><label htmlFor="cover-search" className="sr-only">Buscar portada</label><input id="cover-search" type="search" value={coverSearch} onChange={(event) => setCoverSearch(event.target.value)} placeholder="Buscar portada..." className="w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-sm text-white" />{coversLoading ? <p className="mt-2 text-xs text-gray-500">Cargando portadas…</p> : coversError ? <p className="mt-2 text-xs text-red-300">{coversError} <button type="button" onClick={onReloadCovers} className="underline">Reintentar</button></p> : visibleCovers.length === 0 ? <p className="mt-2 text-xs text-gray-500">No hay portadas en R2.</p> : <div className="mt-2 grid max-h-48 grid-cols-3 gap-2 overflow-y-auto pr-1">{visibleCovers.map((cover) => <button type="button" key={cover.key} onClick={() => { setImageError(false); update({ imageKey: cover.key, imageUrl: '', coverFile: null }); }} className={`overflow-hidden rounded-lg border-2 ${form.imageKey === cover.key ? 'border-blue-400' : 'border-transparent'}`} title={cover.label}><img src={cover.url} alt={cover.label} loading="lazy" className="aspect-[3/4] w-full object-cover" /></button>)}</div>}</div>}

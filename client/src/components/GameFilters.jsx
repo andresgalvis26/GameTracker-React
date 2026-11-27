@@ -26,7 +26,9 @@ const GameFilters = ({ filters, games, filteredGames, showFilters, onToggle, onU
         <div className="-mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-2 sm:flex-wrap sm:overflow-visible sm:pb-0">
             {['', ...STATUSES, 'wishlist'].map((status) => (
                 <button
+                    type="button"
                     key={status || 'all'}
+                    aria-pressed={status === 'wishlist' ? filters.wishlist === 'true' : filters.status === status && !filters.wishlist}
                     onClick={() => (status === 'wishlist' ? onUpdate({ wishlist: filters.wishlist === 'true' ? '' : 'true', status: '' }) : onUpdate({ status, wishlist: '' }))}
                     className={`shrink-0 rounded-full border px-3.5 py-2 text-sm font-medium transition ${status === 'wishlist'
                         ? filters.wishlist === 'true' ? 'border-pink-500 bg-pink-600 text-white' : 'border-gray-700 bg-gray-800 text-gray-300 hover:border-pink-400/60 hover:text-white'
@@ -54,7 +56,7 @@ const GameFilters = ({ filters, games, filteredGames, showFilters, onToggle, onU
                             <option value="status">Estado</option>
                             <option value="targetYear">Año</option>
                         </select>
-                        <button onClick={onToggleSort} className="shrink-0 rounded-lg border border-gray-600 bg-gray-700 px-3 text-white transition hover:border-blue-400/50" aria-label="Cambiar orden">{sortOrder === 'asc' ? '↑' : '↓'}</button>
+                        <button type="button" onClick={onToggleSort} className="shrink-0 rounded-lg border border-gray-600 bg-gray-700 px-3 text-white transition hover:border-blue-400/50" aria-label={`Orden ${sortOrder === 'asc' ? 'ascendente' : 'descendente'}. Cambiar orden`}>{sortOrder === 'asc' ? '↑' : '↓'}</button>
                     </div>
                 </div>
             </div>
