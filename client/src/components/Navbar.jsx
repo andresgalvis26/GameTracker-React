@@ -1,17 +1,56 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import Icon from './Icon';
 
-const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesBacklog, theme, onToggleTheme, onOpenSettings, onLogout, yearGoal = null, completedThisYear, onSetYearGoal }) => {
+const GoalEditor = ({ id, yearGoal, completedThisYear, goalDraft, setGoalDraft, onSave, onClear }) => {
+    const goalPercent = yearGoal ? Math.min(100, Math.round((completedThisYear / yearGoal) * 100)) : 0;
+    return (
+        <form onSubmit={onSave} className="mt-3 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface-2)] p-3">
+            <div className="flex items-center justify-between gap-2">
+                <label htmlFor={id} className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-violet-300">
+                    Meta {new Date().getFullYear()}
+                </label>
+                <span className="text-[0.68rem] text-[color:var(--text-3)]">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''}</span>
+            </div>
+            <input
+                id={id}
+                type="number"
+                min="1"
+                max="999"
+                value={goalDraft}
+                onChange={(event) => setGoalDraft(event.target.value)}
+                placeholder="Ej. 12 juegos"
+                className="field mt-2 py-2 text-xs"
+            />
+            {yearGoal > 0 && (
+                <div className="progress-track mt-3 h-1.5">
+                    <div className="progress-bar progress-bar-violet" style={{ width: `${goalPercent}%` }} />
+                </div>
+            )}
+            <div className="mt-3 flex gap-2">
+                <button type="submit" className="btn btn-primary btn-sm flex-1">Guardar</button>
+                <button type="button" onClick={onClear} className="btn btn-secondary btn-sm">Quitar</button>
+            </div>
+        </form>
+    );
+};
+
+const Navbar = ({
+    totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesBacklog,
+    theme, onToggleTheme, onOpenSettings, onLogout,
+    yearGoal = null, completedThisYear = 0, onSetYearGoal,
+    activeView = 'collection', onChangeView
+}) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [goalDraft, setGoalDraft] = useState('');
     const [isGoalOpen, setIsGoalOpen] = useState(false);
 
-    const getCompletionPercentage = () => {
-        if (trackedTotal === 0) return 0;
-        return Math.round((gamesCompleted / trackedTotal) * 100);
-    };
+    const completionPercentage = trackedTotal === 0 ? 0 : Math.round((gamesCompleted / trackedTotal) * 100);
 
-    const goalPercent = yearGoal ? Math.min(100, Math.round((completedThisYear / yearGoal) * 100)) : 0;
+    const toggleGoal = () => {
+        setGoalDraft(yearGoal ? String(yearGoal) : '');
+        setIsGoalOpen((open) => !open);
+    };
 
     const saveGoal = (event) => {
         event.preventDefault();
@@ -20,217 +59,155 @@ const Navbar = ({ totalGames, trackedTotal, gamesCompleted, gamesPlaying, gamesB
         setIsGoalOpen(false);
     };
 
+    const clearGoal = () => {
+        onSetYearGoal(null);
+        setIsGoalOpen(false);
+    };
+
+    const cycleView = (nextView) => {
+        onChangeView(nextView);
+        setIsMenuOpen(false);
+    };
+
     return (
-        <nav className="relative bg-gray-800 shadow-lg border-b border-gray-700 sticky top-0 z-40">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex items-center justify-between h-16">
-                    {/* Logo y título */}
-                    <div className="flex items-center">
-                        <div className="flex items-center space-x-3">
-                            <div className="bg-blue-600 rounded-lg p-2">
-                                <span className="text-2xl">🎮</span>
-                            </div>
-                            <div>
-                                <h1 className="text-xl font-bold text-white">Game Tracker</h1>
-                                <p className="text-xs text-gray-400">Tu colección personal</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Estadísticas del centro (solo desktop) */}
-                    <div className="hidden md:flex items-center space-x-6">
-                        <div className="flex items-center space-x-4 text-sm">
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-white">{totalGames}</div>
-                                <div className="text-gray-400">Total</div>
-                            </div>
-
-                            <div className="h-8 w-px bg-gray-600"></div>
-
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-green-400">{gamesCompleted}</div>
-                                <div className="text-gray-400">Completados</div>
-                            </div>
-
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-yellow-400">{gamesPlaying}</div>
-                                <div className="text-gray-400">Jugando</div>
-                            </div>
-
-                            <div className="text-center">
-                                <div className="text-2xl font-bold text-orange-400">{gamesBacklog}</div>
-                                    <div className="text-gray-400">Backlog</div>
-                            </div>
-
-                            <div className="h-8 w-px bg-gray-600"></div>
-
-                            <div className="text-center">
-                                <button type="button" onClick={() => { setGoalDraft(yearGoal ? String(yearGoal) : ''); setIsGoalOpen((open) => !open); }} className="rounded-lg px-1 hover:bg-gray-700/50" title="Editar meta del año" aria-expanded={isGoalOpen}>
-                                    <div className="text-2xl font-bold text-purple-300">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''}</div>
-                                    <div className="text-gray-400">Meta {new Date().getFullYear()}</div>
-                                </button>
-                            </div>
-                        </div>
-
-                        {/* Barra de progreso */}
-                        <div className="flex flex-col items-center">
-                            <div className="text-xs text-gray-400 mb-1">Progreso jugable</div>
-                            <div className="flex items-center space-x-2">
-                                <div className="w-24 bg-gray-700 rounded-full h-2 overflow-hidden">
-                                    <div
-                                        className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full transition-all duration-500"
-                                        style={{ width: `${getCompletionPercentage()}%` }}
-                                    ></div>
-                                </div>
-                                <span className="text-sm font-semibold text-white">
-                                    {getCompletionPercentage()}%
-                                </span>
-                            </div>
-                        </div>
-                    </div>
-
-                    {isGoalOpen && (
-                        <form onSubmit={saveGoal} className="absolute right-4 top-16 z-50 w-64 rounded-xl border border-gray-700 bg-gray-900 p-4 shadow-2xl">
-                            <label htmlFor="year-goal" className="block text-xs font-bold uppercase tracking-wider text-purple-300">Meta de juegos {new Date().getFullYear()}</label>
-                            <input id="year-goal" type="number" min="1" max="999" value={goalDraft} onChange={(event) => setGoalDraft(event.target.value)} placeholder="Ej. 12" className="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-white" autoFocus />
-                            {yearGoal > 0 && <div className="mt-2 h-2 overflow-hidden rounded-full bg-gray-800"><div className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500 transition-all" style={{ width: `${goalPercent}%` }} /></div>}
-                            <div className="mt-3 flex gap-2">
-                                <button type="submit" className="flex-1 rounded-lg bg-purple-600 px-3 py-2 text-xs font-bold text-white hover:bg-purple-500">Guardar</button>
-                                <button type="button" onClick={() => { onSetYearGoal(null); setIsGoalOpen(false); }} className="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-400 hover:text-white">Quitar</button>
-                            </div>
-                        </form>
-                    )}
-
-                    {/* Botón de menú móvil */}
-                    <div className="md:hidden">
-                        <button
-                            onClick={() => setIsMenuOpen(!isMenuOpen)}
-                            className="text-gray-400 hover:text-white focus:outline-none focus:text-white p-2"
-                            aria-expanded={isMenuOpen}
-                            aria-controls="mobile-menu"
-                            aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
-                        >
-                            <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                {isMenuOpen ? (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                                ) : (
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-                                )}
-                            </svg>
-                        </button>
-                    </div>
-
-                    {/* Acciones del lado derecho (solo desktop) */}
-                    <div className="hidden md:flex items-center space-x-3">
-                        <button type="button" onClick={onOpenSettings} className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-300 hover:border-blue-400 hover:text-white" aria-label="Configuración de IA" title="Configuración de IA">⚙️</button>
-                        <button type="button" onClick={onToggleTheme} className="rounded-lg border border-gray-700 bg-gray-900 px-3 py-2 text-sm text-gray-300 hover:border-blue-400 hover:text-white" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'} title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>{theme === 'dark' ? '☀️' : '🌙'}</button>
-                        <div className="hidden text-right lg:block">
-                            <div className="text-sm text-gray-400">¡Sigue jugando!</div>
-                            <div className="text-xs text-gray-500">
-                                {new Date().toLocaleDateString('es-ES', {
-                                    weekday: 'long',
-                                    year: 'numeric',
-                                    month: 'long',
-                                    day: 'numeric'
-                                })}
-                            </div>
-                        </div>
-                        
-                        {/* Botón de logout */}
-                        <button
-                            onClick={onLogout}
-                            className="bg-red-600 hover:bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-2"
-                            title="Cerrar sesión"
-                        >
-                            <span>🚪</span>
-                            Salir
-                        </button>
+        <>
+            <aside className="sidebar" aria-label="Navegación principal">
+                <div className="sidebar-brand">
+                    <div className="brand-mark"><Icon name="gamepad" size={22} /></div>
+                    <div>
+                        <p className="sidebar-title">Game Tracker</p>
+                        <p className="sidebar-subtitle">Collection OS</p>
                     </div>
                 </div>
 
-                {/* Menú móvil expandible */}
-                {isMenuOpen && (
-                    <div id="mobile-menu" className="md:hidden">
-                        <div className="px-2 pt-2 pb-3 space-y-1 bg-gray-900 rounded-lg mt-2">
-                            {/* Estadísticas móviles */}
-                            <div className="grid grid-cols-2 gap-4 p-3">
-                                <div className="text-center bg-gray-800 rounded-lg p-3">
-                                    <div className="text-xl font-bold text-white">{totalGames}</div>
-                                    <div className="text-xs text-gray-400">Total de juegos</div>
-                                </div>
-                                <div className="text-center bg-gray-800 rounded-lg p-3">
-                                    <div className="text-xl font-bold text-green-400">{gamesCompleted}</div>
-                                    <div className="text-xs text-gray-400">Completados</div>
-                                </div>
-                                <div className="text-center bg-gray-800 rounded-lg p-3">
-                                    <div className="text-xl font-bold text-yellow-400">{gamesPlaying}</div>
-                                    <div className="text-xs text-gray-400">Jugando</div>
-                                </div>
-                                <div className="text-center bg-gray-800 rounded-lg p-3">
-                                    <div className="text-xl font-bold text-orange-400">{gamesBacklog}</div>
-                                    <div className="text-xs text-gray-400">En espera</div>
-                                </div>
-                                <div className="text-center bg-gray-800 rounded-lg p-3">
-                                    <div className="text-xl font-bold text-purple-300">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''}</div>
-                                    <div className="text-xs text-gray-400">Meta {new Date().getFullYear()}</div>
-                                </div>
-                            </div>
+                <div className="flex-1 space-y-5">
+                    <div>
+                        <p className="sidebar-section-label">Espacio de trabajo</p>
+                        <nav className="space-y-1" aria-label="Vistas">
+                            <button type="button" onClick={() => onChangeView('collection')} className={`nav-item ${activeView === 'collection' ? 'nav-item-active' : ''}`} aria-current={activeView === 'collection' ? 'page' : undefined}>
+                                <span className="nav-item-icon"><Icon name="library" size={18} /></span>
+                                Mi colección
+                                <span className="nav-item-badge">{totalGames}</span>
+                            </button>
+                            <button type="button" onClick={() => onChangeView('statistics')} className={`nav-item ${activeView === 'statistics' ? 'nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
+                                <span className="nav-item-icon"><Icon name="chart" size={18} /></span>
+                                Estadísticas
+                            </button>
+                        </nav>
+                    </div>
 
-                            {/* Progreso móvil */}
-                            <div className="p-3 bg-gray-800 rounded-lg mx-3">
-                                <div className="text-center">
-                                    <div className="text-sm text-gray-400 mb-2">Progreso jugable</div>
-                                    <div className="flex items-center justify-center space-x-3">
-                                        <div className="flex-1 bg-gray-700 rounded-full h-3">
-                                            <div
-                                                className="bg-gradient-to-r from-blue-500 to-green-500 h-3 rounded-full transition-all duration-500"
-                                                style={{ width: `${getCompletionPercentage()}%` }}
-                                            ></div>
-                                        </div>
-                                        <span className="text-lg font-bold text-white">
-                                            {getCompletionPercentage()}%
-                                        </span>
-                                    </div>
-                                </div>
+                    <div className="sidebar-card">
+                        <div className="flex items-center justify-between gap-2">
+                            <div>
+                                <p className="sidebar-section-label !m-0 !px-0">Progreso jugable</p>
+                                <p className="mt-1 text-[0.68rem] text-[color:var(--text-3)]">{gamesCompleted} de {trackedTotal} completados</p>
                             </div>
-
-                            {/* Botón de logout móvil */}
-                            <div className="p-3">
-                                <button
-                                    onClick={() => {
-                                        setIsMenuOpen(false);
-                                        onOpenSettings();
-                                    }}
-                                    className="mb-2 w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-sm text-gray-300 transition hover:border-blue-400/50 hover:text-white"
-                                >
-                                    ⚙️ Configuración de IA
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setIsMenuOpen(false);
-                                        onToggleTheme();
-                                    }}
-                                    className="mb-2 w-full rounded-lg border border-gray-700 bg-gray-800 px-4 py-3 text-sm text-gray-300 transition hover:border-blue-400/50 hover:text-white"
-                                >
-                                    {theme === 'dark' ? '☀️ Activar modo claro' : '🌙 Activar modo oscuro'}
-                                </button>
-                                <button
-                                    onClick={() => {
-                                        setIsMenuOpen(false);
-                                        onLogout();
-                                    }}
-                                    className="w-full bg-red-600 hover:bg-red-500 text-white px-4 py-3 rounded-lg text-sm font-medium transition-colors flex items-center justify-center gap-2"
-                                >
-                                    <span>🚪</span>
-                                    Cerrar Sesión
-                                </button>
-                            </div>
+                            <span className="text-2xl font-black tracking-[-0.05em] text-[color:var(--accent)]">{completionPercentage}%</span>
+                        </div>
+                        <div className="progress-track mt-3">
+                            <div className="progress-bar" style={{ width: `${completionPercentage}%` }} />
+                        </div>
+                        <div className="sidebar-stat-grid mt-3">
+                            <div className="sidebar-stat"><p className="sidebar-stat-value">{totalGames}</p><p className="sidebar-stat-label">Total</p></div>
+                            <div className="sidebar-stat"><p className="sidebar-stat-value text-[color:var(--emerald-text)]">{gamesPlaying}</p><p className="sidebar-stat-label">Jugando</p></div>
+                            <div className="sidebar-stat"><p className="sidebar-stat-value text-[color:var(--amber-text)]">{gamesBacklog}</p><p className="sidebar-stat-label">Backlog</p></div>
+                            <div className="sidebar-stat"><p className="sidebar-stat-value text-[color:var(--cyan-text)]">{gamesCompleted}</p><p className="sidebar-stat-label">Completados</p></div>
                         </div>
                     </div>
-                )}
-            </div>
-        </nav>
+
+                    <div className="sidebar-card">
+                        <div className="flex items-center justify-between gap-2">
+                            <div>
+                                <p className="sidebar-section-label !m-0 !px-0">Meta anual</p>
+                                <p className="mt-1 text-[0.7rem] text-[color:var(--text-2)]">{completedThisYear} completados en {new Date().getFullYear()}</p>
+                            </div>
+                            <button type="button" onClick={toggleGoal} className="icon-btn icon-btn-xs" aria-label="Editar meta anual" aria-expanded={isGoalOpen}>
+                                <Icon name="target" size={15} />
+                            </button>
+                        </div>
+                        {isGoalOpen && <GoalEditor id="year-goal-desktop" yearGoal={yearGoal} completedThisYear={completedThisYear} goalDraft={goalDraft} setGoalDraft={setGoalDraft} onSave={saveGoal} onClear={clearGoal} />}
+                    </div>
+                </div>
+
+                <div className="space-y-2 border-t border-line pt-4">
+                    <div className="grid grid-cols-2 gap-2">
+                        <button type="button" onClick={onOpenSettings} className="btn btn-secondary btn-sm" aria-label="Configuración de IA" title="Configuración de IA">
+                            <Icon name="settings" size={15} /> IA
+                        </button>
+                        <button type="button" onClick={onToggleTheme} className="btn btn-secondary btn-sm" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'} title={theme === 'dark' ? 'Modo claro' : 'Modo oscuro'}>
+                            <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} /> {theme === 'dark' ? 'Claro' : 'Oscuro'}
+                        </button>
+                    </div>
+                    <button type="button" onClick={onLogout} className="btn btn-ghost btn-sm w-full justify-start text-[color:var(--rose-text)]">
+                        <Icon name="logout" size={15} /> Cerrar sesión
+                    </button>
+                </div>
+            </aside>
+
+            <header className="mobile-header lg:hidden">
+                <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="brand-mark !h-9 !w-9 !rounded-xl"><Icon name="gamepad" size={19} /></div>
+                    <div className="min-w-0">
+                        <p className="truncate text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">Game Tracker</p>
+                        <p className="truncate text-[0.6rem] uppercase tracking-[0.12em] text-[color:var(--text-3)]">Collection OS</p>
+                    </div>
+                </div>
+                <div className="flex items-center gap-1.5">
+                    <button type="button" onClick={onToggleTheme} className="icon-btn icon-btn-xs" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>
+                        <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
+                    </button>
+                    <button type="button" onClick={() => setIsMenuOpen((open) => !open)} className="icon-btn icon-btn-xs" aria-expanded={isMenuOpen} aria-controls="mobile-menu" aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}>
+                        <Icon name={isMenuOpen ? 'close' : 'menu'} size={16} />
+                    </button>
+                </div>
+            </header>
+
+            {isMenuOpen && (
+                <div id="mobile-menu" className="mobile-menu lg:hidden">
+                    <div className="grid grid-cols-2 gap-2">
+                        <div className="surface-inset rounded-xl p-3"><p className="text-lg font-black text-[color:var(--accent)]">{totalGames}</p><p className="text-[0.62rem] text-[color:var(--text-3)]">Total de juegos</p></div>
+                        <div className="surface-inset rounded-xl p-3"><p className="text-lg font-black text-[color:var(--emerald-text)]">{gamesCompleted}</p><p className="text-[0.62rem] text-[color:var(--text-3)]">Completados</p></div>
+                        <div className="surface-inset rounded-xl p-3"><p className="text-lg font-black text-[color:var(--cyan-text)]">{gamesPlaying}</p><p className="text-[0.62rem] text-[color:var(--text-3)]">Jugando</p></div>
+                        <div className="surface-inset rounded-xl p-3"><p className="text-lg font-black text-[color:var(--amber-text)]">{gamesBacklog}</p><p className="text-[0.62rem] text-[color:var(--text-3)]">Backlog</p></div>
+                    </div>
+                    <div className="mt-3 rounded-xl border border-line bg-[color:var(--surface-2)] p-3">
+                        <div className="flex items-center justify-between text-xs"><span className="text-[color:var(--text-2)]">Progreso jugable</span><strong className="text-[color:var(--accent)]">{completionPercentage}%</strong></div>
+                        <div className="progress-track mt-2"><div className="progress-bar" style={{ width: `${completionPercentage}%` }} /></div>
+                    </div>
+                    <div className="mt-3 rounded-xl border border-line bg-[color:var(--surface-2)] p-3">
+                        <div className="flex items-center justify-between gap-2">
+                            <div><p className="text-[0.64rem] font-bold uppercase tracking-[0.12em] text-violet-300">Meta {new Date().getFullYear()}</p><p className="mt-1 text-xs text-[color:var(--text-2)]">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''} completados</p></div>
+                            <button type="button" onClick={toggleGoal} className="icon-btn icon-btn-xs" aria-label="Editar meta anual" aria-expanded={isGoalOpen}><Icon name="target" size={15} /></button>
+                        </div>
+                        {isGoalOpen && <GoalEditor id="year-goal-mobile" yearGoal={yearGoal} completedThisYear={completedThisYear} goalDraft={goalDraft} setGoalDraft={setGoalDraft} onSave={saveGoal} onClear={clearGoal} />}
+                    </div>
+                    <div className="mt-3 grid grid-cols-2 gap-2">
+                        <button type="button" onClick={() => { setIsMenuOpen(false); onOpenSettings(); }} className="btn btn-secondary btn-sm"><Icon name="settings" size={15} /> IA</button>
+                        <button type="button" onClick={() => { setIsMenuOpen(false); onLogout(); }} className="btn btn-danger btn-sm"><Icon name="logout" size={15} /> Salir</button>
+                    </div>
+                </div>
+            )}
+
+            <nav className="mobile-bottom-nav lg:hidden" aria-label="Navegación inferior">
+                <button type="button" onClick={() => cycleView('collection')} className={`mobile-nav-item ${activeView === 'collection' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'collection' ? 'page' : undefined}>
+                    <Icon name="library" size={17} /> Colección
+                </button>
+                <button type="button" onClick={() => cycleView('statistics')} className={`mobile-nav-item ${activeView === 'statistics' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
+                    <Icon name="chart" size={17} /> Estadísticas
+                </button>
+            </nav>
+        </>
     );
+};
+
+GoalEditor.propTypes = {
+    id: PropTypes.string.isRequired,
+    yearGoal: PropTypes.number,
+    completedThisYear: PropTypes.number.isRequired,
+    goalDraft: PropTypes.string.isRequired,
+    setGoalDraft: PropTypes.func.isRequired,
+    onSave: PropTypes.func.isRequired,
+    onClear: PropTypes.func.isRequired
 };
 
 Navbar.propTypes = {
@@ -244,8 +221,10 @@ Navbar.propTypes = {
     onOpenSettings: PropTypes.func.isRequired,
     onLogout: PropTypes.func.isRequired,
     yearGoal: PropTypes.number,
-    completedThisYear: PropTypes.number.isRequired,
+    completedThisYear: PropTypes.number,
     onSetYearGoal: PropTypes.func.isRequired,
+    activeView: PropTypes.string,
+    onChangeView: PropTypes.func
 };
 
 export default Navbar;

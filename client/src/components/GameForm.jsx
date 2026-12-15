@@ -3,6 +3,8 @@ import PropTypes from 'prop-types';
 import { coverLabel } from '../constants/coverOptions';
 import { PC_STORES, PLATFORMS, STATUSES, GENRES } from '../constants/gameOptions';
 import { generate, looksLikeReasoning, sanitizeAiText } from '../services/aiService';
+import Icon from './Icon';
+import { getStatusMeta } from '../utils/gameUi';
 
 const isPerGameCover = (key) => /(^|\/)game-covers\/[^/]+\//.test(key) || key.startsWith('uploads/games/');
 
@@ -26,6 +28,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
     const [coverPreview, setCoverPreview] = useState('');
     const [aiStatus, setAiStatus] = useState('');
     const descriptionRef = useRef(null);
+
     const update = (changes) => {
         onChange((current) => ({ ...current, ...changes }));
         setErrors((current) => ({ ...current, ...Object.fromEntries(Object.keys(changes).map((key) => [key, ''])) }));
@@ -43,7 +46,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
         const el = descriptionRef.current;
         if (!el) return;
         el.style.height = 'auto';
-        el.style.height = `${Math.min(Math.max(el.scrollHeight, 240), 480)}px`;
+        el.style.height = `${Math.min(Math.max(el.scrollHeight, 210), 480)}px`;
     }, [form.description, aiAction]);
 
     useEffect(() => {
@@ -167,52 +170,351 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
         if (!Object.keys(nextErrors).length) onSubmit(event);
     };
 
-    return <form onSubmit={validateAndSubmit} className="bg-gray-900" noValidate>
-        <div className="grid gap-0 lg:grid-cols-[280px_1fr]">
-            <aside className="border-b border-gray-800 bg-gray-950/70 p-5 lg:border-b-0 lg:border-r">
-                <SectionKicker>Portada</SectionKicker>
-                <div className="relative mx-auto mt-4 aspect-[3/4] max-w-[210px] overflow-hidden rounded-xl border border-gray-700 bg-gray-800 shadow-xl">
-                    <img src={imageError || !previewSrc ? '/GameTracker.ico' : previewSrc} alt={previewSrc ? 'Previsualización de la portada' : 'Sin portada seleccionada'} className="h-full w-full object-cover" onError={() => setImageError(true)} />
-                    {previewSrc && <button type="button" onClick={() => { update({ imageUrl: '', imageKey: '', coverFile: null }); setImageError(false); }} className="absolute right-2 top-2 rounded-lg bg-black/75 px-2.5 py-1 text-xs font-semibold text-white backdrop-blur-sm transition hover:bg-black">Quitar</button>}
+    return (
+        <form onSubmit={validateAndSubmit} className="game-form" noValidate>
+            <div className="game-form-grid">
+                <aside className="game-form-aside">
+                    <div className="flex items-start justify-between gap-2">
+                        <div>
+                            <p className="form-kicker">Portada</p>
+                            <h3 className="form-section-title">Identidad visual</h3>
+                        </div>
+                        {previewSrc && <span className="badge badge-neutral">Previsualización</span>}
+                    </div>
+
+                    <div className="game-cover-preview">
+                        {previewSrc ? (
+                            <img
+                                src={imageError ? '/GameTracker.ico' : previewSrc}
+                                alt="Previsualización de la portada"
+                                onError={() => setImageError(true)}
+                            />
+                        ) : (
+                            <div className="game-cover-placeholder">
+                                <Icon name="image" size={34} />
+                                <span className="mt-2 text-[0.66rem]">Sin portada seleccionada</span>
+                            </div>
+                        )}
+                        {previewSrc && (
+                            <button
+                                type="button"
+                                onClick={() => { update({ imageUrl: '', imageKey: '', coverFile: null }); setImageError(false); }}
+                                className="icon-btn icon-btn-xs game-cover-remove"
+                                aria-label="Quitar portada"
+                                title="Quitar portada"
+                            >
+                                <Icon name="close" size={13} />
+                            </button>
+                        )}
+                    </div>
+
+                    <div className="mode-tabs" role="tablist" aria-label="Origen de la portada">
+                        {[
+                            { id: 'library', label: 'Biblioteca', icon: 'image' },
+                            { id: 'upload', label: 'Subir', icon: 'upload' },
+                            { id: 'url', label: 'URL', icon: 'external' }
+                        ].map((mode) => (
+                            <button
+                                type="button"
+                                key={mode.id}
+                                role="tab"
+                                aria-selected={coverMode === mode.id}
+                                onClick={() => setCoverMode(mode.id)}
+                                className={`mode-tab ${coverMode === mode.id ? 'mode-tab-active' : ''}`}
+                            >
+                                <Icon name={mode.icon} size={12} className="inline mr-1" /> {mode.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    {coverMode === 'url' && (
+                        <div className="mt-3">
+                            <label htmlFor="image-url" className="field-label">URL o ruta personalizada</label>
+                            <input
+                                id="image-url"
+                                type="text"
+                                value={form.imageUrl}
+                                onChange={(event) => { setImageError(false); update({ imageUrl: event.target.value, imageKey: '', coverFile: null }); }}
+                                placeholder="https://.../portada.jpg"
+                                className={`field mt-1.5 py-2 text-xs ${errors.imageUrl ? 'field-error' : ''}`}
+                            />
+                            {errors.imageUrl && <ErrorMessage>{errors.imageUrl}</ErrorMessage>}
+                        </div>
+                    )}
+
+                    {coverMode === 'upload' && (
+                        <div className="mt-3">
+                            <label htmlFor="cover-file" className="field-label">Subir imagen</label>
+                            <input
+                                id="cover-file"
+                                type="file"
+                                accept="image/jpeg,image/png,image/webp"
+                                onChange={(event) => { setImageError(false); update({ coverFile: event.target.files?.[0] || null, imageKey: '', imageUrl: '' }); }}
+                                className={`field file-input mt-1.5 py-2 text-xs ${errors.coverFile ? 'field-error' : ''}`}
+                            />
+                            <p className="field-hint mt-1">JPG, PNG o WebP · máximo 5 MB</p>
+                            {form.coverFile && <p className="mt-1 truncate text-xs text-[color:var(--text-2)]"><Icon name="image" size={12} className="inline mr-1" /> {form.coverFile.name}</p>}
+                            {errors.coverFile && <ErrorMessage>{errors.coverFile}</ErrorMessage>}
+                        </div>
+                    )}
+
+                    {coverMode === 'library' && (
+                        <div className="mt-3">
+                            <label htmlFor="cover-search" className="sr-only">Buscar portada</label>
+                            <div className="search-shell">
+                                <Icon name="search" size={14} />
+                                <input
+                                    id="cover-search"
+                                    type="search"
+                                    value={coverSearch}
+                                    onChange={(event) => setCoverSearch(event.target.value)}
+                                    placeholder="Buscar portada..."
+                                    className="field search-input py-2 text-xs"
+                                />
+                            </div>
+                            {coversLoading ? (
+                                <p className="mt-2 text-xs text-[color:var(--text-3)]">Cargando portadas…</p>
+                            ) : coversError ? (
+                                <p className="mt-2 text-xs text-[color:var(--rose-text)]">{coversError} <button type="button" onClick={onReloadCovers} className="underline">Reintentar</button></p>
+                            ) : visibleCovers.length === 0 ? (
+                                <p className="mt-2 text-xs text-[color:var(--text-3)]">No hay portadas en R2.</p>
+                            ) : (
+                                <div className="cover-grid">
+                                    {visibleCovers.map((cover) => (
+                                        <button
+                                            type="button"
+                                            key={cover.key}
+                                            onClick={() => { setImageError(false); update({ imageKey: cover.key, imageUrl: '', coverFile: null }); }}
+                                            className={`cover-tile ${form.imageKey === cover.key ? 'cover-tile-active' : ''}`}
+                                            title={cover.label}
+                                            aria-label={`Seleccionar portada ${cover.label}`}
+                                            aria-pressed={form.imageKey === cover.key}
+                                        >
+                                            <img src={cover.url} alt={cover.label} loading="lazy" />
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
+                    )}
+                </aside>
+
+                <div className="game-form-main">
+                    <section className="form-section">
+                        <header className="form-section-head">
+                            <div>
+                                <p className="form-kicker">01 · Información principal</p>
+                                <h3 className="form-section-title">Cuéntanos qué juego es</h3>
+                                <p className="form-section-desc">El título y una buena descripción hacen que tu colección cobre vida.</p>
+                            </div>
+                        </header>
+                        <div className="space-y-4">
+                            <div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <label htmlFor="game-title" className="field-label">Nombre del videojuego <span className="text-[color:var(--accent)]">*</span></label>
+                                    <AiButton onClick={suggestTitle} loading={aiAction === 'title'} idleLabel="Sugerir título" loadingLabel="Pensando..." />
+                                </div>
+                                <input
+                                    id="game-title"
+                                    type="text"
+                                    value={form.title}
+                                    placeholder="Ej. Marvel's Spider-Man 2"
+                                    required
+                                    onChange={(event) => update({ title: event.target.value })}
+                                    className={`field mt-1.5 ${aiAction === 'title' ? 'animate-pulse border-[color:var(--accent)]' : errors.title ? 'field-error' : ''}`}
+                                />
+                                {errors.title && <ErrorMessage>{errors.title}</ErrorMessage>}
+                            </div>
+                            <div>
+                                <div className="flex items-center justify-between gap-2">
+                                    <label htmlFor="description" className="field-label">Descripción <span className="font-normal text-[color:var(--text-3)]">(opcional)</span></label>
+                                    <AiButton onClick={generateDescription} loading={aiAction === 'description' || aiAction === 'typing'} idleLabel="Generar con IA" loadingLabel={aiAction === 'typing' ? 'Escribiendo...' : 'Generando...'} />
+                                </div>
+                                {aiAction === 'description' ? (
+                                    <AiLoadingPanel status={aiStatus} />
+                                ) : (
+                                    <div className="relative mt-1.5">
+                                        <textarea
+                                            id="description"
+                                            ref={descriptionRef}
+                                            value={form.description}
+                                            onChange={(event) => update({ description: event.target.value })}
+                                            maxLength="2000"
+                                            placeholder="Notas, opinión o contexto personal..."
+                                            rows={8}
+                                            readOnly={aiAction === 'typing'}
+                                            className={`field min-h-52 w-full resize-y leading-6 max-h-[480px] overflow-y-auto ${aiAction === 'typing' ? 'ai-cursor border-[color:var(--accent)]' : ''}`}
+                                        />
+                                        {aiAction === 'typing' && <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-[color:var(--accent)] px-2.5 py-1 text-[0.65rem] font-semibold text-always-white shadow-lg"><Icon name="sparkles" size={11} className="inline mr-1" /> Escribiendo...</span>}
+                                    </div>
+                                )}
+                                <span className="mt-1 block text-right text-[0.68rem] text-[color:var(--text-3)]">{form.description.length}/2000</span>
+                            </div>
+                            {aiError && <ErrorMessage>{aiError}</ErrorMessage>}
+                        </div>
+                    </section>
+
+                    <section className="form-section">
+                        <header className="form-section-head">
+                            <div>
+                                <p className="form-kicker">02 · Clasificación</p>
+                                <h3 className="form-section-title">Dónde y cómo lo juegas</h3>
+                                <p className="form-section-desc">Marca el estado, la plataforma y si es un juego online.</p>
+                            </div>
+                        </header>
+                        <div className="space-y-5">
+                            <div>
+                                <p className="field-label mb-2">Estado</p>
+                                <div className={`grid gap-2 ${STATUSES.length > 3 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-3'}`}>
+                                    {STATUSES.map((status) => {
+                                        const meta = getStatusMeta(status);
+                                        return (
+                                            <button
+                                                type="button"
+                                                key={status}
+                                                onClick={() => update({ status, replayable: status === 'Completado' ? form.replayable : false, platinated: status === 'Completado' ? form.platinated : false })}
+                                                aria-pressed={form.status === status}
+                                                className={`status-option ${form.status === status ? 'status-option-active' : ''}`}
+                                            >
+                                                <span className="status-option-title"><Icon name={meta.icon} size={15} /> {meta.label}</span>
+                                                <span className="status-option-hint">{meta.hint}</span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <div>
+                                <p className="field-label mb-2">Plataforma</p>
+                                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                                    {PLATFORMS.map((platform) => (
+                                        <button
+                                            type="button"
+                                            key={platform}
+                                            onClick={() => update({ platform, pcStore: platform === 'PC' ? form.pcStore : '' })}
+                                            aria-pressed={form.platform === platform}
+                                            className={`platform-option ${form.platform === platform ? 'platform-option-active' : ''}`}
+                                        >
+                                            {platform}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                            <div className="grid gap-4 sm:grid-cols-2">
+                                {form.platform === 'PC' && (
+                                    <Select id="pc-store" label="Tienda de PC" value={form.pcStore} options={PC_STORES} empty="Sin especificar" onChange={(value) => update({ pcStore: value })} />
+                                )}
+                                <ToggleCard
+                                    checked={Boolean(form.isOnline)}
+                                    onChange={(value) => update({ isOnline: value })}
+                                    title="Juego online"
+                                    hint="No contará en el progreso de juegos completables ni en la tasa de completado."
+                                    icon="globe"
+                                    tone="cyan"
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="form-section">
+                        <header className="form-section-head">
+                            <div>
+                                <p className="form-kicker">03 · Tu seguimiento</p>
+                                <h3 className="form-section-title">Progreso y notas personales</h3>
+                                <p className="form-section-desc">El progreso, tus horas y los géneros alimentan tus estadísticas.</p>
+                            </div>
+                        </header>
+                        <div className="form-grid">
+                            <div>
+                                <div className="flex items-end justify-between gap-2">
+                                    <label htmlFor="rating" className="field-label">Puntuación</label>
+                                    <span className="text-sm font-black text-[color:var(--gold-text)]">{form.rating === '' ? 'Sin puntuar' : `${Number(form.rating).toFixed(1)} / 10`}</span>
+                                </div>
+                                <input id="rating" type="range" min="0" max="10" step="0.1" value={form.rating === '' ? 0 : form.rating} onChange={(event) => update({ rating: event.target.value })} className="range range-amber mt-3" aria-label="Puntuación de 0 a 10" />
+                                <div className="mt-1 flex items-center justify-between text-[0.68rem] text-[color:var(--text-3)]"><span>0</span>{form.rating !== '' && <button type="button" onClick={() => update({ rating: '' })} className="underline hover:text-[color:var(--text)]">Sin puntuar</button>}<span>10</span></div>
+                                {errors.rating && <ErrorMessage>{errors.rating}</ErrorMessage>}
+                            </div>
+                            <div>
+                                <div className="flex items-end justify-between gap-2">
+                                    <label htmlFor="progress" className="field-label">Progreso</label>
+                                    <span className={`text-sm font-black ${form.progress === '' ? 'text-[color:var(--text-3)]' : progressTone(form.progress)}`}>{form.progress === '' ? 'Sin registrar' : `${form.progress}%`}</span>
+                                </div>
+                                <input id="progress" type="range" min="0" max="100" step="1" value={form.progress === '' ? 0 : Number(form.progress)} onChange={(event) => update({ progress: event.target.value })} className="range range-cyan mt-3" aria-label="Progreso de 0 a 100" />
+                                <div className="mt-1 flex items-center justify-between text-[0.68rem] text-[color:var(--text-3)]"><span>0%</span>{form.progress !== '' && <button type="button" onClick={() => update({ progress: '' })} className="underline hover:text-[color:var(--text)]">Limpiar</button>}<span>100%</span></div>
+                                {errors.progress && <ErrorMessage>{errors.progress}</ErrorMessage>}
+                            </div>
+                            <Select id="target-year" label={completed ? 'Año de completado' : 'Año objetivo'} value={form.targetYear} options={years().map(String)} empty="Sin especificar" onChange={(value) => update({ targetYear: value })} />
+                            <label htmlFor="hours-played" className="field-label">Horas jugadas <span className="font-normal text-[color:var(--text-3)]">(opcional)</span>
+                                <input id="hours-played" type="number" min="0" step="0.5" inputMode="decimal" value={form.hoursPlayed} onChange={(event) => update({ hoursPlayed: event.target.value })} placeholder="Ej. 12.5" className={`field mt-1.5 ${errors.hoursPlayed ? 'field-error' : ''}`} />
+                                {errors.hoursPlayed && <ErrorMessage>{errors.hoursPlayed}</ErrorMessage>}
+                            </label>
+                            <div className="form-span-2">
+                                <p className="field-label mb-2.5">Géneros</p>
+                                <div className="flex flex-wrap gap-2">
+                                    {GENRES.map((genre) => {
+                                        const active = form.genres.includes(genre);
+                                        return (
+                                            <button
+                                                key={genre}
+                                                type="button"
+                                                onClick={() => update({ genres: active ? form.genres.filter((item) => item !== genre) : [...form.genres, genre] })}
+                                                aria-pressed={active}
+                                                className={`genre-chip ${active ? 'genre-chip-active' : ''}`}
+                                            >
+                                                {genre}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                            <div className="form-span-2 grid gap-3 sm:grid-cols-2">
+                                <ToggleCard label="Lista de deseos" title="Lista de deseos" hint="Lo quiero jugar más adelante" checked={Boolean(form.wishlist)} onChange={(value) => update({ wishlist: value })} icon="bookmark" tone="pink" />
+                                {completed && (
+                                    <>
+                                        <ToggleCard title="Lo volvería a jugar" hint="Vale la pena repetirlo" checked={Boolean(form.replayable)} onChange={(value) => update({ replayable: value })} icon="play" tone="violet" />
+                                        <ToggleCard title="Platinado / 100%" hint="Todos los logros conseguidos" checked={Boolean(form.platinated)} onChange={(value) => update({ platinated: value })} icon="trophy" tone="gold" />
+                                    </>
+                                )}
+                            </div>
+                        </div>
+                    </section>
                 </div>
-                <div className="mt-5 grid grid-cols-3 gap-1 rounded-lg bg-gray-800 p-1 text-xs"><button type="button" onClick={() => setCoverMode('library')} className={`rounded-md px-2 py-2 transition ${coverMode === 'library' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>Biblioteca</button><button type="button" onClick={() => setCoverMode('upload')} className={`rounded-md px-2 py-2 transition ${coverMode === 'upload' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>Subir</button><button type="button" onClick={() => setCoverMode('url')} className={`rounded-md px-2 py-2 transition ${coverMode === 'url' ? 'bg-blue-600 text-white shadow' : 'text-gray-400 hover:text-white'}`}>URL</button></div>
-                {coverMode === 'url' && <div className="mt-3"><label htmlFor="image-url" className="text-xs text-gray-400">URL o ruta personalizada</label><input id="image-url" type="text" value={form.imageUrl} onChange={(event) => { setImageError(false); update({ imageUrl: event.target.value, imageKey: '', coverFile: null }); }} placeholder="https://.../portada.jpg" className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-sm text-white" />{errors.imageUrl && <ErrorMessage>{errors.imageUrl}</ErrorMessage>}</div>}
-                {coverMode === 'upload' && <div className="mt-3"><label htmlFor="cover-file" className="text-xs text-gray-400">Subir imagen (JPG, PNG o WebP · máx 5 MB)</label><input id="cover-file" type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => { setImageError(false); update({ coverFile: event.target.files?.[0] || null, imageKey: '', imageUrl: '' }); }} className="mt-1 w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-sm text-white file:mr-3 file:rounded file:border-0 file:bg-blue-600 file:px-3 file:py-1 file:text-white" />{form.coverFile && <p className="mt-1 text-xs text-gray-400">{form.coverFile.name}</p>}{errors.coverFile && <ErrorMessage>{errors.coverFile}</ErrorMessage>}</div>}
-                {coverMode === 'library' && <div className="mt-3"><label htmlFor="cover-search" className="sr-only">Buscar portada</label><input id="cover-search" type="search" value={coverSearch} onChange={(event) => setCoverSearch(event.target.value)} placeholder="Buscar portada..." className="w-full rounded-lg border border-gray-700 bg-gray-800 p-2 text-sm text-white" />{coversLoading ? <p className="mt-2 text-xs text-gray-500">Cargando portadas…</p> : coversError ? <p className="mt-2 text-xs text-red-300">{coversError} <button type="button" onClick={onReloadCovers} className="underline">Reintentar</button></p> : visibleCovers.length === 0 ? <p className="mt-2 text-xs text-gray-500">No hay portadas en R2.</p> : <div className="mt-2 grid max-h-48 grid-cols-3 gap-2 overflow-y-auto pr-1">{visibleCovers.map((cover) => <button type="button" key={cover.key} onClick={() => { setImageError(false); update({ imageKey: cover.key, imageUrl: '', coverFile: null }); }} className={`overflow-hidden rounded-lg border-2 ${form.imageKey === cover.key ? 'border-blue-400' : 'border-transparent'}`} title={cover.label}><img src={cover.url} alt={cover.label} loading="lazy" className="aspect-[3/4] w-full object-cover" /></button>)}</div>}</div>}
-            </aside>
-            <div>
-                <section className="border-b border-gray-800 p-5 sm:p-7"><SectionKicker>Información principal</SectionKicker><div className="mt-4 space-y-4"><div><div className="flex items-center justify-between gap-2"><label htmlFor="game-title" className="text-sm font-medium text-gray-300">Nombre del videojuego<span className="ml-1 text-blue-400">*</span></label><AiButton onClick={suggestTitle} loading={aiAction === 'title'} idleLabel="✨ Sugerir título" loadingLabel="Pensando..." /></div><input id="game-title" type="text" value={form.title} placeholder="Ej. Marvel's Spider-Man 2" required onChange={(event) => update({ title: event.target.value })} className={`mt-1 w-full rounded-lg border bg-gray-800 p-3 text-white transition ${aiAction === 'title' ? 'animate-pulse border-blue-400/60' : errors.title ? 'border-red-400' : 'border-gray-700'}`} />{errors.title && <ErrorMessage>{errors.title}</ErrorMessage>}</div><div><div className="flex items-center justify-between gap-2"><label htmlFor="description" className="text-sm font-medium text-gray-300">Descripción <span className="font-normal text-gray-500">(opcional)</span></label><AiButton onClick={generateDescription} loading={aiAction === 'description' || aiAction === 'typing'} idleLabel="✨ Generar con IA" loadingLabel={aiAction === 'typing' ? 'Escribiendo...' : 'Generando...'} /></div>{aiAction === 'description' ? <AiLoadingPanel status={aiStatus} /> : <div className="relative mt-1"><textarea id="description" ref={descriptionRef} value={form.description} onChange={(event) => update({ description: event.target.value })} maxLength="2000" placeholder="Notas, opinión o contexto personal..." rows={8} readOnly={aiAction === 'typing'} className={`min-h-60 w-full resize-y rounded-lg border bg-gray-800 p-3 leading-6 text-white max-h-[480px] overflow-y-auto ${aiAction === 'typing' ? 'ai-cursor border-blue-400/50' : 'border-gray-700'}`} />{aiAction === 'typing' && <span className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-blue-600/90 px-2.5 py-1 text-[11px] font-semibold text-white shadow">✨ Escribiendo...</span>}</div>}<span className="mt-1 block text-right text-xs text-gray-500">{form.description.length}/2000</span></div>{aiError && <ErrorMessage>{aiError}</ErrorMessage>}</div></section>
-                <section className="border-b border-gray-800 p-5 sm:p-7"><SectionKicker>Clasificación</SectionKicker><div className="mt-4 space-y-5"><div><p className="mb-2 text-sm font-medium text-gray-300">Estado</p><div className="grid gap-2 sm:grid-cols-3">{STATUSES.map((status) => <button type="button" key={status} onClick={() => update({ status, replayable: status === 'Completado' ? form.replayable : false, platinated: status === 'Completado' ? form.platinated : false })} aria-pressed={form.status === status} className={`rounded-xl border p-3 text-left ${form.status === status ? 'border-blue-400 bg-blue-500/15 text-white' : 'border-gray-700 bg-gray-800 text-gray-400'}`}><span className="block text-sm font-bold">{status === 'Backlog' ? '📚' : status === 'Jugando' ? '🎮' : '✅'} {status}</span><span className="mt-1 block text-xs text-gray-500">{status === 'Backlog' ? 'Pendiente de jugar' : status === 'Jugando' ? 'Actualmente en progreso' : 'Ya terminado'}</span></button>)}</div></div><div><p className="mb-2 text-sm font-medium text-gray-300">Plataforma</p><div className="grid grid-cols-2 gap-2 sm:grid-cols-4">{PLATFORMS.map((platform) => <button type="button" key={platform} onClick={() => update({ platform, pcStore: platform === 'PC' ? form.pcStore : '' })} aria-pressed={form.platform === platform} className={`rounded-lg border px-3 py-2 text-sm ${form.platform === platform ? 'border-blue-400 bg-blue-500/15 text-blue-200' : 'border-gray-700 bg-gray-800 text-gray-400'}`}>{platform}</button>)}</div></div>{form.platform === 'PC' && <Select id="pc-store" label="Tienda de PC" value={form.pcStore} options={PC_STORES} empty="Sin especificar" onChange={(value) => update({ pcStore: value })} />}<label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${form.isOnline ? 'border-cyan-400/50 bg-cyan-400/10' : 'border-gray-700 bg-gray-800'}`}><input type="checkbox" checked={form.isOnline} onChange={(event) => update({ isOnline: event.target.checked })} className="mt-1 h-4 w-4 accent-cyan-500" /><span><span className="block text-sm font-bold text-gray-200">🌐 Juego online</span><span className="mt-1 block text-xs leading-5 text-gray-500">No contará en el progreso de juegos completables ni en la tasa de completado.</span></span></label></div></section>
-                <section className="p-5 sm:p-7"><SectionKicker>Tu seguimiento</SectionKicker><div className="mt-5 grid gap-x-8 gap-y-6 sm:grid-cols-2"><div><div className="flex items-end justify-between"><label htmlFor="rating" className="text-sm font-medium text-gray-300">Puntuación</label><span className="text-lg font-black text-yellow-300">{form.rating === '' ? 'Sin puntuar' : `${Number(form.rating).toFixed(1)} / 10`}</span></div><input id="rating" type="range" min="0" max="10" step="0.1" value={form.rating === '' ? 0 : form.rating} onChange={(event) => update({ rating: event.target.value })} className="mt-4 w-full accent-yellow-400" aria-label="Puntuación de 0 a 10" /><div className="mt-1 flex items-center justify-between text-xs text-gray-500"><span>0</span><span>10</span></div>{errors.rating && <ErrorMessage>{errors.rating}</ErrorMessage>}</div><div><div className="flex items-end justify-between"><label htmlFor="progress" className="text-sm font-medium text-gray-300">Progreso</label><span className={`text-lg font-black ${form.progress === '' ? 'text-gray-500' : progressTone(form.progress)}`}>{form.progress === '' ? 'Sin registrar' : `${form.progress}%`}</span></div><input id="progress" type="range" min="0" max="100" step="1" value={form.progress === '' ? 0 : Number(form.progress)} onChange={(event) => update({ progress: event.target.value })} className="mt-4 w-full accent-purple-500" aria-label="Progreso de 0 a 100" /><div className="mt-1 flex items-center justify-between text-xs text-gray-500"><span>0%</span>{form.progress !== '' && <button type="button" onClick={() => update({ progress: '' })} className="rounded px-2 py-0.5 text-gray-400 underline transition hover:text-white">Limpiar</button>}<span>100%</span></div>{errors.progress && <ErrorMessage>{errors.progress}</ErrorMessage>}</div><label htmlFor="target-year" className="block text-sm font-medium text-gray-300">{completed ? 'Año de completado' : 'Año objetivo'}<select id="target-year" value={form.targetYear} onChange={(event) => update({ targetYear: event.target.value })} className="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-3 text-white"><option value="">Sin especificar</option>{years().map((year) => <option key={year} value={year}>{year}</option>)}</select></label><label htmlFor="hours-played" className="block text-sm font-medium text-gray-300">Horas jugadas <span className="font-normal text-gray-500">(opcional)</span><input id="hours-played" type="number" min="0" step="0.5" inputMode="decimal" value={form.hoursPlayed} onChange={(event) => update({ hoursPlayed: event.target.value })} placeholder="Ej. 12.5" className={`mt-2 w-full rounded-lg border bg-gray-800 p-3 text-white ${errors.hoursPlayed ? 'border-red-400' : 'border-gray-700'}`} />{errors.hoursPlayed && <ErrorMessage>{errors.hoursPlayed}</ErrorMessage>}</label><div className="sm:col-span-2"><p className="mb-3 text-sm font-medium text-gray-300">Géneros</p><div className="flex flex-wrap gap-2">{GENRES.map((genre) => { const active = form.genres.includes(genre); return <button key={genre} type="button" onClick={() => update({ genres: active ? form.genres.filter((item) => item !== genre) : [...form.genres, genre] })} aria-pressed={active} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${active ? 'border-blue-400 bg-blue-500/20 text-blue-200' : 'border-gray-700 bg-gray-800 text-gray-400 hover:border-gray-500 hover:text-white'}`}>{genre}</button>; })}</div></div><div className="grid gap-3 sm:col-span-2 sm:grid-cols-2"><Check label="🎯 Lista de deseos" hint="Lo quiero jugar más adelante" checked={Boolean(form.wishlist)} onChange={(value) => update({ wishlist: value })} />{completed && <><Check label="Lo volvería a jugar" hint="Vale la pena repetirlo" checked={form.replayable} onChange={(value) => update({ replayable: value })} /><Check label="Platinado / 100%" hint="Todos los logros conseguidos" checked={form.platinated} onChange={(value) => update({ platinated: value })} /></>}</div></div></section>
             </div>
-        </div>
-        <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-gray-700 bg-gray-900/95 p-4 backdrop-blur sm:px-7"><p className="hidden text-xs text-gray-500 sm:block">{isEditing ? 'Los cambios se aplicarán al guardar.' : 'Puedes completar estos datos más adelante.'}</p><div className="ml-auto flex flex-1 gap-3 sm:flex-none"><button type="button" onClick={onCancel} className="flex-1 rounded-lg border border-gray-700 px-4 py-3 text-sm font-semibold text-gray-300 transition hover:bg-gray-800 hover:text-white sm:flex-none">Cancelar</button><button type="submit" disabled={isSaving} className="min-w-36 flex-1 rounded-lg bg-blue-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-blue-900/30 transition hover:bg-blue-500 disabled:opacity-50 sm:flex-none">{isSaving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Añadir juego'}</button></div></footer>
-    </form>;
+
+            <footer className="form-footer">
+                <p className="hidden text-[0.7rem] text-[color:var(--text-3)] sm:block">{isEditing ? 'Los cambios se aplicarán al guardar.' : 'Puedes completar estos datos más adelante.'}</p>
+                <div className="ml-auto flex flex-1 gap-2 sm:flex-none">
+                    <button type="button" onClick={onCancel} className="btn btn-secondary btn-sm flex-1 sm:flex-none">Cancelar</button>
+                    <button type="submit" disabled={isSaving} className="btn btn-primary btn-sm min-w-32 flex-1 sm:flex-none">
+                        {isSaving ? 'Guardando...' : isEditing ? 'Guardar cambios' : 'Añadir juego'}
+                    </button>
+                </div>
+            </footer>
+        </form>
+    );
 };
 
 const years = () => Array.from({ length: 21 }, (_, index) => new Date().getFullYear() - 10 + index);
 const progressTone = (value) => {
     const number = Number(value);
-    if (number >= 75) return 'text-emerald-300';
-    if (number >= 40) return 'text-blue-300';
-    return 'text-amber-300';
+    if (number >= 75) return 'text-[color:var(--emerald-text)]';
+    if (number >= 40) return 'text-[color:var(--cyan-text)]';
+    return 'text-[color:var(--amber-text)]';
 };
-const SectionKicker = ({ children }) => <p className="text-xs font-bold uppercase tracking-[0.2em] text-blue-400">{children}</p>;
-const ErrorMessage = ({ children }) => <p className="mt-1 text-xs text-red-300" role="alert">{children}</p>;
+const ErrorMessage = ({ children }) => <p className="mt-1 text-xs text-[color:var(--rose-text)]" role="alert">{children}</p>;
 const AiButton = ({ onClick, loading, idleLabel, loadingLabel }) => (
-    <button type="button" onClick={onClick} disabled={loading} className="flex shrink-0 items-center gap-1.5 rounded-lg border border-blue-400/40 bg-blue-500/10 px-2.5 py-1 text-xs font-semibold text-blue-300 transition hover:bg-blue-500/20 disabled:opacity-70">
-        {loading && <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-blue-300 border-t-transparent" aria-hidden="true" />}
+    <button type="button" onClick={onClick} disabled={loading} className="ai-button">
+        {loading ? <span className="inline-block h-3 w-3 animate-spin rounded-full border-2 border-[color:var(--accent)] border-t-transparent" aria-hidden="true" /> : <Icon name="sparkles" size={12} />}
         {loading ? loadingLabel : idleLabel}
     </button>
 );
 const AiLoadingPanel = ({ status }) => (
-    <div className="relative mt-1 min-h-60 w-full overflow-hidden rounded-lg border border-blue-400/40 bg-gray-800 p-4" role="status" aria-live="polite">
+    <div className="ai-panel mt-1.5" role="status" aria-live="polite">
         <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-purple-500/10" aria-hidden="true" />
-        <div className="relative flex flex-col items-center justify-center gap-4 py-8 text-center">
-            <div className="ai-orb flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 text-2xl shadow-lg shadow-blue-900/40">✨</div>
+        <div className="relative flex flex-col items-center justify-center gap-3 py-6 text-center">
+            <div className="ai-orb flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-purple-600 text-2xl shadow-lg shadow-blue-900/40"><Icon name="sparkles" size={22} /></div>
             <div>
-                <p className="text-sm font-bold text-white">La IA está escribiendo tu descripción</p>
-                <p className="mt-1 text-xs text-blue-300">{status || 'Trabajando...'}</p>
+                <p className="text-sm font-bold text-[color:var(--text)]">La IA está escribiendo tu descripción</p>
+                <p className="mt-1 text-xs text-[color:var(--accent)]">{status || 'Trabajando...'}</p>
             </div>
             <div className="w-full max-w-md space-y-2.5" aria-hidden="true">
                 <div className="ai-shimmer h-3 w-full rounded-full" />
@@ -223,15 +525,45 @@ const AiLoadingPanel = ({ status }) => (
         </div>
     </div>
 );
-const Select = ({ id, label, value, options, empty, onChange }) => <label htmlFor={id} className="block text-sm font-medium text-gray-300">{label}<select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="mt-2 w-full rounded-lg border border-gray-700 bg-gray-800 p-3 text-white"><option value="">{empty}</option>{options.map((option) => <option key={option} value={option}>{option}</option>)}</select></label>;
-const Check = ({ label, hint, checked, onChange }) => <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 ${checked ? 'border-blue-400 bg-blue-500/10' : 'border-gray-700 bg-gray-800'}`}><input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} className="mt-1 h-4 w-4 accent-blue-500" /><span><span className="block text-sm font-semibold text-gray-200">{label}</span><span className="mt-1 block text-xs text-gray-500">{hint}</span></span></label>;
+const Select = ({ id, label, value, options, empty, onChange }) => (
+    <label htmlFor={id} className="field-label">{label}
+        <span className="select-shell mt-1.5 block">
+            <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="field field-select">
+                <option value="">{empty}</option>
+                {options.map((option) => <option key={option} value={option}>{option}</option>)}
+            </select>
+            <Icon name="chevronDown" size={14} />
+        </span>
+    </label>
+);
+const ToggleCard = ({ label, title, hint, checked, onChange, icon = 'bookmark', tone = 'blue' }) => (
+    <label className={`toggle-card tone-${tone} ${checked ? 'toggle-card-active' : ''}`}>
+        <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
+        <span className="min-w-0">
+            <span className="toggle-title"><Icon name={icon} size={14} className={`text-[color:var(--tone-text)]`} /> {title || label}</span>
+            <span className="toggle-hint">{hint}</span>
+        </span>
+    </label>
+);
 
-SectionKicker.propTypes = { children: PropTypes.node.isRequired };
 ErrorMessage.propTypes = { children: PropTypes.node.isRequired };
 AiButton.propTypes = { onClick: PropTypes.func.isRequired, loading: PropTypes.bool.isRequired, idleLabel: PropTypes.node.isRequired, loadingLabel: PropTypes.node.isRequired };
 AiLoadingPanel.propTypes = { status: PropTypes.string.isRequired };
 Select.propTypes = { id: PropTypes.string.isRequired, label: PropTypes.string.isRequired, value: PropTypes.string.isRequired, options: PropTypes.arrayOf(PropTypes.string).isRequired, empty: PropTypes.string.isRequired, onChange: PropTypes.func.isRequired };
-Check.propTypes = { label: PropTypes.string.isRequired, hint: PropTypes.string.isRequired, checked: PropTypes.bool.isRequired, onChange: PropTypes.func.isRequired };
-GameForm.propTypes = { form: PropTypes.object.isRequired, isEditing: PropTypes.bool.isRequired, isSaving: PropTypes.bool.isRequired, onChange: PropTypes.func.isRequired, onSubmit: PropTypes.func.isRequired, onCancel: PropTypes.func.isRequired, aiSettings: PropTypes.object.isRequired, onOpenSettings: PropTypes.func.isRequired, covers: PropTypes.array.isRequired, coversLoading: PropTypes.bool.isRequired, coversError: PropTypes.string.isRequired, onReloadCovers: PropTypes.func.isRequired };
+ToggleCard.propTypes = { label: PropTypes.string, title: PropTypes.string, hint: PropTypes.string, checked: PropTypes.bool.isRequired, onChange: PropTypes.func.isRequired, icon: PropTypes.string, tone: PropTypes.string };
+GameForm.propTypes = {
+    form: PropTypes.object.isRequired,
+    isEditing: PropTypes.bool.isRequired,
+    isSaving: PropTypes.bool.isRequired,
+    onChange: PropTypes.func.isRequired,
+    onSubmit: PropTypes.func.isRequired,
+    onCancel: PropTypes.func.isRequired,
+    aiSettings: PropTypes.object.isRequired,
+    onOpenSettings: PropTypes.func.isRequired,
+    covers: PropTypes.array.isRequired,
+    coversLoading: PropTypes.bool.isRequired,
+    coversError: PropTypes.string.isRequired,
+    onReloadCovers: PropTypes.func.isRequired
+};
 
 export default GameForm;

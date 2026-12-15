@@ -1,133 +1,113 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import PropTypes from 'prop-types';
 import { authApi } from '../services/api';
+import Icon from './Icon';
 
 const Login = ({ onLogin }) => {
-    const [credentials, setCredentials] = useState({
-        email: '',
-        password: ''
-    });
+    const [credentials, setCredentials] = useState({ email: '', password: '' });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
+    const handleSubmit = async (event) => {
+        event.preventDefault();
         setIsLoading(true);
         setError('');
-
         try {
             const res = await authApi.login(credentials);
-
             const token = res.data && (res.data.token || res.data.accessToken || res.data?.token);
             if (!token) throw new Error('No se recibió token del servidor');
-
             onLogin(token);
-        } catch (err) {
-            const msg = err.response?.data?.message || err.message || 'Error al iniciar sesión';
-            setError(msg);
+        } catch (requestError) {
+            setError(requestError.response?.data?.message || requestError.message || 'Error al iniciar sesión');
         } finally {
             setIsLoading(false);
         }
     };
 
-    const handleChange = (e) => {
-        const { name, value } = e.target;
-        setCredentials(prev => ({
-            ...prev,
-            [name]: value
-        }));
-        setError(''); // Limpiar error al escribir
+    const handleChange = (event) => {
+        const { name, value } = event.target;
+        setCredentials((previous) => ({ ...previous, [name]: value }));
+        setError('');
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900 flex items-center justify-center p-4">
-            <div className="w-full max-w-md">
-                {/* Logo/Header */}
-                <div className="text-center mb-8">
-                    <div className="bg-blue-600 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-4 shadow-2xl">
-                        <span className="text-3xl font-bold text-white">🎮</span>
-                    </div>
-                    <h1 className="text-4xl font-bold text-always-white mb-2">Game Tracker</h1>
-                    <p className="text-blue-200">Tu colección personal de videojuegos</p>
-                </div>
-
-                {/* Formulario de Login */}
-                <div className="bg-white/10 backdrop-blur-md rounded-2xl shadow-2xl p-8 border border-white/20">
-                    <h2 className="text-2xl font-bold text-always-white text-center mb-6">Iniciar Sesión</h2>
-                    
-                    <form onSubmit={handleSubmit} className="space-y-6">
+        <main className="login-shell">
+            <div className="login-layout animate-fade-up">
+                <section className="login-story" aria-label="Presentación de Game Tracker">
+                    <div className="login-story-content">
                         <div>
-                            <label htmlFor="login-email" className="block text-sm font-medium text-slate-200 mb-2">
-                                👤 Usuario
-                            </label>
+                            <div className="flex items-center gap-3">
+                                <div className="brand-mark"><Icon name="gamepad" size={22} /></div>
+                                <div>
+                                    <p className="text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">Game Tracker</p>
+                                    <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[color:var(--text-3)]">Collection OS</p>
+                                </div>
+                            </div>
+                            <p className="eyebrow mt-8"><span className="eyebrow-dot" /> Tu biblioteca personal</p>
+                            <h1 className="login-title">Cada partida.<br /><span className="text-gradient">Una historia.</span></h1>
+                            <p className="login-copy">Organiza tu colección, sigue tu progreso real y descubre patrones en todo lo que juegas. Un lugar bonito para todo lo que amas jugar.</p>
+                        </div>
+                        <ul className="login-feature-list">
+                            <li className="login-feature"><span className="login-feature-icon"><Icon name="library" size={14} /></span> Colección visual con portadas, estados y progreso.</li>
+                            <li className="login-feature"><span className="login-feature-icon"><Icon name="chart" size={14} /></span> Estadísticas claras para decidir tu próxima aventura.</li>
+                            <li className="login-feature"><span className="login-feature-icon"><Icon name="shield" size={14} /></span> Tus datos, centralizados y bajo tu control.</li>
+                        </ul>
+                    </div>
+                </section>
+
+                <section className="login-form-wrap">
+                    <p className="eyebrow"><span className="eyebrow-dot" /> Acceso privado</p>
+                    <h2 className="login-form-title mt-2">Inicia sesión</h2>
+                    <p className="login-form-subtitle">Vuelve a tu colección donde la dejaste.</p>
+
+                    <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+                        <div>
+                            <label htmlFor="login-email" className="field-label mb-2">Correo electrónico</label>
                             <input
-                                type="email"
                                 id="login-email"
+                                type="email"
                                 name="email"
                                 value={credentials.email}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-lg bg-white/10 border border-gray-300/20 text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent backdrop-blur-sm"
-                                placeholder="Ingresa tu email"
+                                className="field"
+                                placeholder="tu@email.com"
+                                autoComplete="email"
                                 required
                             />
                         </div>
-
                         <div>
-                            <label htmlFor="login-password" className="block text-sm font-medium text-slate-200 mb-2">
-                                🔒 Contraseña
-                            </label>
+                            <label htmlFor="login-password" className="field-label mb-2">Contraseña</label>
                             <input
-                                type="password"
                                 id="login-password"
+                                type="password"
                                 name="password"
                                 value={credentials.password}
                                 onChange={handleChange}
-                                className="w-full px-4 py-3 rounded-lg bg-white/10 border border-gray-300/20 text-white placeholder-slate-300 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent backdrop-blur-sm"
-                                placeholder="Ingresa tu contraseña"
+                                className="field"
+                                placeholder="Tu contraseña"
+                                autoComplete="current-password"
                                 required
                             />
                         </div>
 
                         {error && (
-                            <div className="bg-red-500/20 border border-red-500/50 rounded-lg p-3 text-red-200 text-sm">
-                                ❌ {error}
+                            <div className="flex items-start gap-2 rounded-xl border border-[color:var(--rose-border)] bg-[color:var(--rose-soft)] p-3 text-xs text-[color:var(--rose-text)]" role="alert">
+                                <Icon name="info" size={15} className="mt-0.5 shrink-0" /> {error}
                             </div>
                         )}
 
-                        <button
-                            type="submit"
-                            disabled={isLoading}
-                            className={`w-full py-3 px-4 rounded-lg font-bold text-white transition-all duration-300 ${
-                                isLoading 
-                                    ? 'bg-slate-600 cursor-not-allowed' 
-                                    : 'bg-blue-600 hover:bg-blue-500 hover:scale-105 active:scale-95 shadow-lg hover:shadow-blue-500/25'
-                            }`}
-                        >
-                            {isLoading ? (
-                                <div className="flex items-center justify-center">
-                                    <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-2"></div>
-                                    Iniciando sesión...
-                                </div>
-                            ) : (
-                                '🚀 Entrar'
-                            )}
+                        <button type="submit" disabled={isLoading} className="btn btn-primary btn-lg w-full">
+                            {isLoading ? <><span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" aria-hidden="true" /> Iniciando sesión...</> : <><Icon name="play" size={16} /> Entrar a mi colección</>}
                         </button>
                     </form>
-                </div>
 
-                {/* Footer */}
-                <div className="text-center mt-8">
-                    <p className="text-slate-400 text-sm">
-                        © 2026 Game Tracker. Hecho con ❤️ para gamers.
-                    </p>
-                </div>
+                    <p className="mt-8 text-center text-[0.68rem] text-[color:var(--text-3)]">© {new Date().getFullYear()} Game Tracker. Hecho con cariño para gamers.</p>
+                </section>
             </div>
-        </div>
+        </main>
     );
 };
 
-Login.propTypes = {
-    onLogin: PropTypes.func.isRequired,
-};
+Login.propTypes = { onLogin: PropTypes.func.isRequired };
 
 export default Login;

@@ -41,6 +41,7 @@
 - ➕ Agregar, ✏️ editar y 🗑️ eliminar juegos (con confirmación)
 - 🖼️ Portada por **biblioteca (R2)**, **subida de archivo** (JPG/PNG/WebP, máx. 5 MB) o **URL externa**
 - 🎚️ Estados: **Backlog**, **Jugando**, **Completado**
+- 🎗️ Cinta diagonal **COMPLETADO** sobre la portada de los juegos finalizados
 - ⭐ Calificación de 0 a 10
 - 📝 Descripción larga (hasta 2000 caracteres)
 
@@ -57,7 +58,7 @@
 - Búsqueda por texto en título, descripción, plataforma y géneros (**ignora tildes/mayúsculas**)
 - Filtros por estado, plataforma, tienda PC, género, puntuación (mín/máx), año, rejugabilidad, online y lista de deseos
 - Orden por fecha, nombre, rating, plataforma, estado o año (asc/desc)
-- Chips rápidos de estado y "Deseados"
+- Chips rápidos de estado y "Deseados", legibles en tema claro y oscuro
 - Paginación (12 por página) con reset automático al filtrar
 - Vistas en **tarjetas** o **lista**
 
@@ -76,10 +77,16 @@
 - **Sugerir título** oficial del juego
 - Saneado automático para descartar razonamiento interno del modelo
 
+### 🎨 Interfaz y temas
+- **Tema claro/oscuro** conmutable, persistente y con contraste adaptado en superficies, textos y bordes
+- Chips y badges legibles en ambos temas (fondo neutro con borde definido y acentos siempre con texto blanco)
+- Cinta diagonal **COMPLETADO** sobre la portada; en juegos completados se oculta el chip de estado para evitar duplicidad
+- Etiquetas de Deseado, Online, Platino y Rejugable, además de progreso y rating sobre la portada
+- Foco visible para navegación por teclado y soporte de `prefers-reduced-motion`
+
 ### 🎲 Extras
 - **Sorpresa**: elige un juego al azar del backlog/jugando
 - **Meta anual** de juegos completados (visible en la barra superior, editable)
-- **Tema claro/oscuro** conmutable y persistente
 - **Atajos de teclado** para buscar y crear
 - **Import / Export** de la colección en JSON y CSV
 
@@ -113,7 +120,7 @@ GameTracker-React/
 │   │   │   ├── AiSettings.jsx      # Configuración de proveedor IA y modelos
 │   │   │   ├── DataTools.jsx       # Exportar / importar datos
 │   │   │   ├── EmptyState.jsx      # Estado vacío reutilizable
-│   │   │   ├── GameCard.jsx        # Tarjeta de juego (progreso, badges)
+│   │   │   ├── GameCard.jsx        # Tarjeta de juego (progreso, chips, cinta COMPLETADO)
 │   │   │   ├── GameDetails.jsx     # Modal de detalle
 │   │   │   ├── GameFilters.jsx     # Búsqueda, filtros y orden
 │   │   │   ├── GameForm.jsx        # Formulario crear/editar + IA

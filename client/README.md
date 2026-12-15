@@ -1,16 +1,47 @@
-# React + Vite
+# Game Tracker — Cliente
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Frontend de **Game Tracker**, una aplicación React + Vite + TailwindCSS para gestionar y hacer seguimiento de una colección de videojuegos.
 
-Currently, two official plugins are available:
+La documentación completa (características, API REST, modelo de datos e integración de IA) está en el [README principal](../README.md).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## Requisitos
 
-## React Compiler
+- Node.js 18 o superior
+- Una API REST accesible mediante `VITE_API_URL`
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Configuración
 
-## Expanding the ESLint configuration
+Crea `client/.env` con la URL de la API:
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```env
+VITE_API_URL=https://localhost:7213/api
+```
+
+## Scripts
+
+| Comando | Descripción |
+|---------|-------------|
+| `npm run dev` | Servidor de desarrollo con HMR en `http://localhost:5173` |
+| `npm run build` | Build de producción en `dist/` |
+| `npm run preview` | Previsualiza el build de producción |
+| `npm run lint` | Ejecuta ESLint |
+| `npm run test` | Ejecuta las pruebas con Vitest |
+| `npm run test:watch` | Pruebas en modo observador |
+
+## Estructura
+
+```text
+src/
+├── components/   # UI: tarjetas, filtros, formularios, modales, estadísticas
+├── constants/    # Estados, plataformas, géneros, portadas y presets de IA
+├── hooks/        # Estado y lógica reutilizable (juegos, filtros, tema, meta)
+├── services/     # Cliente Axios y llamadas a la API de IA
+└── utils/        # Búsqueda normalizada y exportación/importación de datos
+```
+
+## Temas y UI
+
+- El tema claro/oscuro se controla con `data-theme` en `<html>` y el hook `useTheme`.
+- Los overrides del modo claro viven en `src/index.css`; los colores `text-always-*` se reservan para overlays, imágenes y elementos sobre fondos oscuros.
+- Los chips y badges usan fondos neutros con borde definido para mantener contraste en ambos temas.
+- En la tarjeta, un juego **Completado** muestra una cinta diagonal `COMPLETADO` sobre la portada y oculta el chip de estado para evitar información duplicada.

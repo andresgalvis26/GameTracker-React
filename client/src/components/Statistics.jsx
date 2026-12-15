@@ -1,473 +1,465 @@
-import React, { memo } from 'react';
+import { memo } from 'react';
 import PropTypes from 'prop-types';
 import {
     PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, CartesianGrid,
     Tooltip, ResponsiveContainer, Area, AreaChart
 } from 'recharts';
+import { getGameProgress } from '../constants/gameOptions';
+import Icon from './Icon';
 
-// Tooltip personalizado
-const CustomTooltip = ({ active, payload, label }) => {
-    if (active && payload && payload.length) {
-        return (
-            <div className="bg-gray-800 border border-gray-600 rounded-lg p-3 shadow-lg">
-                <p className="text-white font-medium">{`${label}`}</p>
-                {payload.map((entry, index) => (
-                    <p key={index} style={{ color: entry.color }}>
-                        {`${entry.dataKey}: ${entry.value}${entry.dataKey === 'rating' ? '/10' : ''}`}
-                    </p>
-                ))}
-            </div>
-        );
-    }
-    return null;
+const PLATFORM_COLORS = ['#7c9cff', '#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#f472b6', '#38bdf8'];
+const STATUS_COLORS = {
+    Backlog: '#fbbf24',
+    Jugando: '#34d399',
+    Rejugando: '#34d399',
+    Completado: '#60a5fa',
+    'En pausa': '#94a3b8',
+    Abandonado: '#fb7185',
+    'Sin especificar': '#64748b'
+};
+const RATING_COLORS = ['#fb7185', '#fb923c', '#fbbf24', '#a3e635', '#34d399'];
+const PRIORITY_COLORS = { Alta: '#fb7185', Normal: '#7c9cff', Baja: '#94a3b8' };
+
+const tooltipLabel = (key) => ({
+    count: 'Juegos',
+    rating: 'Rating medio',
+    games: 'Juegos añadidos'
+}[key] || key);
+
+const ChartTooltip = ({ active, payload, label }) => {
+    if (!active || !payload || !payload.length) return null;
+    const title = label || payload[0]?.name || payload[0]?.payload?.name || '';
+    return (
+        <div className="chart-tooltip">
+            <p className="chart-tooltip-title">{title}</p>
+            {payload.map((entry, index) => (
+                <div key={`${entry.dataKey}-${index}`} className="chart-tooltip-row">
+                    <span className="legend-dot" style={{ background: entry.color || entry.payload?.color || 'var(--accent)' }} />
+                    <span>{entry.name || tooltipLabel(entry.dataKey)}</span>
+                    <span className="chart-tooltip-value">{entry.value}{entry.dataKey === 'rating' ? '/10' : ''}</span>
+                </div>
+            ))}
+        </div>
+    );
 };
 
-// Componente para estadística destacada
-const StatCard = ({ title, value, subtitle, icon, gradient, trend }) => (
-    <div className={`${gradient} rounded-xl p-6 text-always-white relative overflow-hidden`}>
-        <div className="relative z-10">
-            <div className="flex items-center justify-between mb-2">
-                <div>
-                    <p className="text-always-white opacity-80 text-sm font-medium">{title}</p>
-                    <p className="text-3xl font-bold">{value}</p>
-                    {subtitle && <p className="text-always-white opacity-70 text-sm">{subtitle}</p>}
-                </div>
-                <div className="text-4xl opacity-80">{icon}</div>
-            </div>
-            {trend && (
-                <div className="mt-3">
-                    <p className="text-always-white opacity-80 text-xs">{trend}</p>
-                </div>
-            )}
+const StatTile = ({ title, value, detail, icon, tone }) => (
+    <div className={`stat-tile tone-${tone}`}>
+        <div className="stat-tile-head">
+            <span className="stat-tile-label">{title}</span>
+            <span className="chart-icon !h-8 !w-8"><Icon name={icon} size={16} /></span>
         </div>
-        <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -translate-y-16 translate-x-16"></div>
+        <p className="stat-tile-value">{value}</p>
+        <p className="stat-tile-detail">{detail}</p>
     </div>
 );
 
-// Agregar PropTypes para CustomTooltip
-CustomTooltip.propTypes = {
-    active: PropTypes.bool,
-    payload: PropTypes.array,
-    label: PropTypes.string,
-};
+const ChartCard = ({ title, subtitle, icon, tone = 'blue', children, className = '' }) => (
+    <section className={`stats-card ${className}`}>
+        <div className="chart-head">
+            <div>
+                <h3 className="chart-title">{title}</h3>
+                {subtitle && <p className="chart-subtitle">{subtitle}</p>}
+            </div>
+            <span className={`chart-icon tone-${tone}`}><Icon name={icon} size={17} /></span>
+        </div>
+        <div className="chart-body">{children}</div>
+    </section>
+);
 
-// Agregar PropTypes para StatCard
-StatCard.propTypes = {
-    title: PropTypes.string.isRequired,
-    value: PropTypes.string.isRequired,
-    subtitle: PropTypes.string,
-    icon: PropTypes.string.isRequired,
-    gradient: PropTypes.string.isRequired,
-    trend: PropTypes.string,
+const ChartEmpty = ({ message }) => <div className="chart-empty">{message}</div>;
+
+const Legend = ({ items }) => (
+    <div className="chart-legend">
+        {items.map((item) => (
+            <span key={item.name} className="chart-legend-item">
+                <span className="legend-dot" style={{ background: item.color }} />
+                {item.name}
+                {item.extra && <span className="text-[color:var(--text-3)]">· {item.extra}</span>}
+            </span>
+        ))}
+    </div>
+);
+
+const groupWithOther = (items, total, limit = 5) => {
+    const sorted = [...items].sort((a, b) => b.count - a.count);
+    if (sorted.length <= limit) return sorted.map((item, index) => ({ ...item, color: PLATFORM_COLORS[index % PLATFORM_COLORS.length], percentage: total ? Math.round((item.count / total) * 100) : 0 }));
+    const head = sorted.slice(0, limit);
+    const rest = sorted.slice(limit).reduce((sum, item) => sum + item.count, 0);
+    return [...head, { name: 'Otros', count: rest }].map((item, index) => ({ ...item, color: index === limit ? '#64748b' : PLATFORM_COLORS[index % PLATFORM_COLORS.length], percentage: total ? Math.round((item.count / total) * 100) : 0 }));
 };
 
 const Statistics = ({ games }) => {
     const trackableGames = games.filter((game) => !game.isOnline);
-    // Colores para los gráficos
-    const PLATFORM_COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#F97316', '#06B6D4', '#EC4899'];
-    const STATUS_COLORS = { Backlog: '#F59E0B', Jugando: '#10B981', Completado: '#3B82F6', 'Sin especificar': '#6B7280' };
-    const RATING_COLORS = ['#EF4444', '#F97316', '#F59E0B', '#84CC16', '#10B981'];
+    const onlineCount = games.length - trackableGames.length;
+    const ratedGames = games.filter((game) => Number(game.rating) > 0);
+    const completedGames = trackableGames.filter((game) => game.status === 'Completado');
+    const backlogGames = trackableGames.filter((game) => game.status === 'Backlog').length;
 
-    // Calcular datos para gráfico de plataformas
-    const platformData = games.reduce((acc, game) => {
+    const averageRating = ratedGames.length
+        ? ratedGames.reduce((sum, game) => sum + Number(game.rating), 0) / ratedGames.length
+        : 0;
+    const completionRate = trackableGames.length ? (completedGames.length / trackableGames.length) * 100 : 0;
+    const replayableGames = completedGames.filter((game) => game.replayable).length;
+    const replayabilityRate = completedGames.length ? (replayableGames / completedGames.length) * 100 : 0;
+    const totalHours = games.reduce((sum, game) => sum + (Number(game.hoursPlayed) || 0), 0);
+    const gamesWithHours = games.filter((game) => Number(game.hoursPlayed) > 0).length;
+    const wishlistCount = games.filter((game) => game.wishlist).length;
+    const progressValues = trackableGames.map((game) => getGameProgress(game)).filter((value) => value !== null);
+    const averageProgress = progressValues.length ? Math.round(progressValues.reduce((sum, value) => sum + value, 0) / progressValues.length) : 0;
+
+    const platformCounts = Object.entries(games.reduce((acc, game) => {
         const platform = game.platform || 'Sin especificar';
         acc[platform] = (acc[platform] || 0) + 1;
         return acc;
-    }, {});
+    }, {})).map(([name, count]) => ({ name, count }));
+    const platformChartData = groupWithOther(platformCounts, games.length, 5);
 
-    const platformChartData = Object.entries(platformData)
-        .map(([name, count]) => ({
-            name,
-            count,
-            percentage: Math.round((count / games.length) * 100)
-        }))
-        .sort((a, b) => b.count - a.count);
-
-    // Calcular datos para gráfico de estados
-    const statusData = games.reduce((acc, game) => {
+    const statusCounts = Object.entries(games.reduce((acc, game) => {
         const status = game.status || 'Sin especificar';
         acc[status] = (acc[status] || 0) + 1;
         return acc;
-    }, {});
+    }, {})).map(([name, count]) => ({ name, count, percentage: games.length ? Math.round((count / games.length) * 100) : 0 }));
+    const statusChartData = statusCounts.sort((a, b) => b.count - a.count);
+    const statusLegend = statusChartData.map((item) => ({ name: item.name, color: STATUS_COLORS[item.name] || '#64748b', extra: `${item.count} · ${item.percentage}%` }));
 
-    const statusChartData = Object.entries(statusData).map(([name, count]) => ({
-        name,
-        count,
-        percentage: Math.round((count / games.length) * 100)
-    }));
-
-    // Calcular datos para rating promedio por plataforma
-    const ratingByPlatform = games.reduce((acc, game) => {
-        if (game.rating && game.platform) {
-            if (!acc[game.platform]) {
-                acc[game.platform] = { total: 0, count: 0 };
-            }
-            acc[game.platform].total += parseFloat(game.rating);
-            acc[game.platform].count += 1;
-        }
+    const ratingByPlatform = ratedGames.reduce((acc, game) => {
+        if (!acc[game.platform]) acc[game.platform] = { total: 0, count: 0 };
+        acc[game.platform].total += Number(game.rating);
+        acc[game.platform].count += 1;
         return acc;
     }, {});
-
     const ratingChartData = Object.entries(ratingByPlatform)
-        .map(([platform, data]) => ({
-            platform,
-            rating: Math.round((data.total / data.count) * 10) / 10,
-            games: data.count
-        }))
+        .map(([platform, data]) => ({ platform, rating: Math.round((data.total / data.count) * 10) / 10, games: data.count }))
         .sort((a, b) => b.rating - a.rating);
 
-    // Distribución de ratings por rangos
-    const ratingDistribution = games.reduce((acc, game) => {
-        if (game.rating) {
-            const rating = parseFloat(game.rating);
-            if (rating >= 9) acc['9-10 ⭐'] = (acc['9-10 ⭐'] || 0) + 1;
-            else if (rating >= 8) acc['8-9 ⭐'] = (acc['8-9 ⭐'] || 0) + 1;
-            else if (rating >= 7) acc['7-8 ⭐'] = (acc['7-8 ⭐'] || 0) + 1;
-            else if (rating >= 6) acc['6-7 ⭐'] = (acc['6-7 ⭐'] || 0) + 1;
-            else acc['1-6 ⭐'] = (acc['1-6 ⭐'] || 0) + 1;
-        }
-        return acc;
-    }, {});
-
-    const ratingDistributionData = Object.entries(ratingDistribution).map(([range, count]) => ({
-        range,
-        count,
-        percentage: Math.round((count / games.filter(g => g.rating).length) * 100)
+    const ratingBuckets = [
+        { range: '9-10', test: (rating) => rating >= 9 },
+        { range: '8-9', test: (rating) => rating >= 8 && rating < 9 },
+        { range: '7-8', test: (rating) => rating >= 7 && rating < 8 },
+        { range: '6-7', test: (rating) => rating >= 6 && rating < 7 },
+        { range: '1-6', test: (rating) => rating < 6 }
+    ];
+    const ratingDistributionData = ratingBuckets.map((bucket, index) => ({
+        range: bucket.range,
+        count: ratedGames.filter((game) => bucket.test(Number(game.rating))).length,
+        color: RATING_COLORS[index]
     }));
 
-    // Calcular juegos agregados por mes (últimos 8 meses)
-    const monthlyData = games.reduce((acc, game) => {
+    const monthlyCounts = games.reduce((acc, game) => {
         const date = new Date(game.createdAt);
-        const monthKey = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
-        acc[monthKey] = (acc[monthKey] || 0) + 1;
+        if (Number.isNaN(date.getTime())) return acc;
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        acc[key] = (acc[key] || 0) + 1;
         return acc;
     }, {});
-
     const monthNames = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
-    const last8Months = [];
     const now = new Date();
+    const last8Months = Array.from({ length: 8 }, (_, index) => {
+        const date = new Date(now.getFullYear(), now.getMonth() - (7 - index), 1);
+        const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+        return { month: `${monthNames[date.getMonth()]} '${String(date.getFullYear()).slice(2)}`, games: monthlyCounts[key] || 0 };
+    });
 
-    for (let i = 7; i >= 0; i--) {
-        const date = new Date(now.getFullYear(), now.getMonth() - i, 1);
-        const monthKey = `${date.getFullYear()}-${(date.getMonth() + 1).toString().padStart(2, '0')}`;
-        const monthName = monthNames[date.getMonth()];
-        const year = date.getFullYear();
-        last8Months.push({
-            month: `${monthName} '${year.toString().slice(2)}`,
-            games: monthlyData[monthKey] || 0
-        });
-    }
-
-    // Top 5 juegos mejor puntuados
-    const topRatedGames = games
-        .filter(game => game.rating && game.rating > 0)
-        .sort((a, b) => b.rating - a.rating)
+    const topRatedGames = [...ratedGames]
+        .sort((a, b) => Number(b.rating) - Number(a.rating))
         .slice(0, 5)
-        .map(game => ({
-            title: game.title.length > 20 ? game.title.substring(0, 20) + '...' : game.title,
-            fullTitle: game.title,
-            rating: game.rating,
-            platform: game.platform
-        }));
+        .map((game) => ({ id: game.id, title: game.title, fullTitle: game.title, rating: game.rating, platform: game.platform, imageUrl: game.imageUrl }));
 
-    // Estadísticas por tienda PC
-    const pcStoreData = games
-        .filter(game => game.platform === 'PC' && game.pcStore)
-        .reduce((acc, game) => {
-            acc[game.pcStore] = (acc[game.pcStore] || 0) + 1;
-            return acc;
-        }, {});
+    const pcGames = games.filter((game) => game.platform === 'PC' && game.pcStore);
+    const pcStoreChartData = groupWithOther(
+        Object.entries(pcGames.reduce((acc, game) => { acc[game.pcStore] = (acc[game.pcStore] || 0) + 1; return acc; }, {})).map(([name, count]) => ({ name, count })),
+        pcGames.length,
+        4
+    );
 
-    const pcStoreChartData = Object.entries(pcStoreData)
-        .map(([store, count]) => ({
-            store,
-            count,
-            percentage: Math.round((count / games.filter(g => g.platform === 'PC').length) * 100)
-        }))
+    const genreCounts = Object.entries(games.reduce((acc, game) => {
+        if (Array.isArray(game.genres)) game.genres.filter(Boolean).forEach((genre) => { acc[genre] = (acc[genre] || 0) + 1; });
+        return acc;
+    }, {})).map(([name, count]) => ({ name, count })).sort((a, b) => b.count - a.count).slice(0, 6);
+    const genreTotal = genreCounts.reduce((sum, item) => sum + item.count, 0);
+
+    const priorityCounts = Object.entries(games.reduce((acc, game) => {
+        const priority = game.priority || 'Normal';
+        acc[priority] = (acc[priority] || 0) + 1;
+        return acc;
+    }, {})).map(([name, count]) => ({ name, count, color: PRIORITY_COLORS[name] || '#7c9cff', percentage: games.length ? Math.round((count / games.length) * 100) : 0 }))
         .sort((a, b) => b.count - a.count);
 
-    // Calcular estadísticas generales
-    const averageRating = games.filter(g => g.rating).reduce((sum, g) => sum + parseFloat(g.rating), 0) / games.filter(g => g.rating).length || 0;
-    const completionRate = trackableGames.length ? trackableGames.filter(g => g.status === 'Completado').length / trackableGames.length * 100 : 0;
-    const replayableGames = trackableGames.filter(g => g.replayable && g.status === 'Completado').length;
-    const totalCompletedGames = trackableGames.filter(g => g.status === 'Completado').length;
-    const replayabilityRate = totalCompletedGames > 0 ? (replayableGames / totalCompletedGames * 100) : 0;
-    
-    // Tiempo de backlog (estimación)
-    const backlogGames = trackableGames.filter(g => g.status === 'Backlog').length;
+    const onlineChartData = [
+        { name: 'Jugables', count: trackableGames.length, color: '#7c9cff' },
+        { name: 'Online', count: onlineCount, color: '#22d3ee' }
+    ].filter((item) => item.count > 0);
+
     const avgGamesPerMonth = last8Months.reduce((sum, month) => sum + month.games, 0) / 8;
     const estimatedBacklogMonths = avgGamesPerMonth > 0 ? Math.ceil(backlogGames / avgGamesPerMonth) : 0;
-    const totalHours = games.reduce((sum, game) => sum + (Number(game.hoursPlayed) || 0), 0);
-    const gamesWithHours = games.filter((game) => Number(game.hoursPlayed) > 0).length;
+    const bestPlatform = ratingChartData[0]?.platform;
+
+    const balanceRows = [
+        { label: 'Completados', count: completedGames.length, percent: completionRate, color: 'linear-gradient(90deg, #34d399, #22d3ee)' },
+        { label: 'Backlog', count: backlogGames, percent: trackableGames.length ? (backlogGames / trackableGames.length) * 100 : 0, color: 'linear-gradient(90deg, #fbbf24, #fb923c)' }
+    ];
 
     return (
-        <div className="space-y-8">
-            {/* Estadísticas Principales */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-                <StatCard 
-                    title="Promedio General"
-                    value={`${averageRating.toFixed(1)}/10`}
-                    subtitle="Calificación promedio"
-                    icon="⭐"
-                    gradient="bg-gradient-to-br from-yellow-500 to-orange-600"
-                />
-                
-                <StatCard 
-                    title="Tasa de Completado"
-                    value={`${completionRate.toFixed(1)}%`}
-                    subtitle={`${trackableGames.filter(g => g.status === 'Completado').length} de ${trackableGames.length} jugables`}
-                    icon="✅"
-                    gradient="bg-gradient-to-br from-green-500 to-emerald-600"
-                />
-                
-                <StatCard 
-                    title="Rejugabilidad"
-                    value={`${replayabilityRate.toFixed(0)}%`}
-                    subtitle={`${replayableGames} de ${totalCompletedGames} completados`}
-                    icon="🔄"
-                    gradient="bg-gradient-to-br from-purple-500 to-indigo-600"
-                />
-                
-                <StatCard 
-                    title="Tiempo Backlog"
-                    value={estimatedBacklogMonths > 0 ? `~${estimatedBacklogMonths}m` : 'N/A'}
-                    subtitle={`${backlogGames} juegos pendientes`}
-                    icon="📚"
-                    gradient="bg-gradient-to-br from-blue-500 to-cyan-600"
-                    trend={avgGamesPerMonth > 0 ? `${avgGamesPerMonth.toFixed(1)} juegos/mes promedio` : 'Sin datos suficientes'}
-                />
-                <StatCard 
-                    title="Horas jugadas"
-                    value={`${totalHours.toFixed(totalHours % 1 ? 1 : 0)} h`}
-                    subtitle={gamesWithHours > 0 ? `En ${gamesWithHours} juegos con registro` : 'Sin horas registradas'}
-                    icon="⏱️"
-                    gradient="bg-gradient-to-br from-slate-500 to-slate-700"
-                />
+        <div className="stats-page">
+            <section className="stats-hero animate-fade-up">
+                <div className="relative z-10 flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <p className="eyebrow"><span className="eyebrow-dot" /> Analítica personal</p>
+                        <h2 className="mt-2 text-2xl font-black tracking-[-0.04em] text-[color:var(--text)] sm:text-3xl">Tu colección en datos</h2>
+                        <p className="mt-2 max-w-2xl text-sm leading-6 text-[color:var(--text-2)]">Descubre tus hábitos, tu progreso real y hacia dónde se mueve tu biblioteca.</p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        <span className="badge badge-neutral"><Icon name="trophy" size={12} /> {completedGames.length} completados</span>
+                        <span className="badge badge-online"><Icon name="globe" size={12} /> {onlineCount} online</span>
+                        <span className="badge badge-wishlist"><Icon name="bookmark" size={12} /> {wishlistCount} deseados</span>
+                    </div>
+                </div>
+            </section>
+
+            <div className="stagger grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
+                <StatTile title="Promedio" value={`${averageRating.toFixed(1)}/10`} detail={`${ratedGames.length} juegos puntuados`} icon="star" tone="gold" />
+                <StatTile title="Completado" value={`${completionRate.toFixed(1)}%`} detail={`${completedGames.length} de ${trackableGames.length} jugables`} icon="check" tone="emerald" />
+                <StatTile title="Rejugabilidad" value={`${replayabilityRate.toFixed(0)}%`} detail={`${replayableGames} de ${completedGames.length} completados`} icon="play" tone="violet" />
+                <StatTile title="Backlog" value={estimatedBacklogMonths > 0 ? `~${estimatedBacklogMonths}m` : 'N/A'} detail={`${backlogGames} pendientes · ${avgGamesPerMonth > 0 ? `${avgGamesPerMonth.toFixed(1)}/mes` : 'sin ritmo'}`} icon="clock" tone="amber" />
+                <StatTile title="Horas jugadas" value={`${totalHours.toLocaleString('es-ES', { maximumFractionDigits: 1 })} h`} detail={gamesWithHours > 0 ? `En ${gamesWithHours} juegos` : 'Sin horas registradas'} icon="clockHistory" tone="cyan" />
+                <StatTile title="Progreso medio" value={`${averageProgress}%`} detail={`${progressValues.length} juegos con progreso`} icon="chart" tone="blue" />
             </div>
 
-            {/* Gráficos principales en dos columnas */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                {/* Distribución por Plataformas */}
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                    <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                        🖥️ Distribución por Plataformas
-                    </h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                        <PieChart>
-                            <Pie
-                                data={platformChartData}
-                                cx="50%"
-                                cy="50%"
-                                outerRadius={100}
-                                fill="#8884d8"
-                                dataKey="count"
-                                label={({name, percentage}) => `${name} (${percentage}%)`}
-                                labelLine={false}
-                            >
-                                {platformChartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={PLATFORM_COLORS[index % PLATFORM_COLORS.length]} />
-                                ))}
-                            </Pie>
-                            <Tooltip content={<CustomTooltip />} />
-                        </PieChart>
+            <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
+                <ChartCard title="Actividad mensual" subtitle="Juegos añadidos durante los últimos 8 meses" icon="chart" tone="blue">
+                    <ResponsiveContainer width="100%" height={280}>
+                        <AreaChart data={last8Months} margin={{ top: 10, right: 14, left: -18, bottom: 0 }}>
+                            <defs>
+                                <linearGradient id="activityGradient" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="5%" stopColor="#5b7cfa" stopOpacity={0.5} />
+                                    <stop offset="95%" stopColor="#5b7cfa" stopOpacity={0.02} />
+                                </linearGradient>
+                            </defs>
+                            <CartesianGrid strokeDasharray="3 6" stroke="var(--chart-grid)" vertical={false} />
+                            <XAxis dataKey="month" tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                            <YAxis allowDecimals={false} tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                            <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'var(--border-strong)', strokeDasharray: '4 4' }} />
+                            <Area type="monotone" dataKey="games" stroke="#7c9cff" strokeWidth={3} fill="url(#activityGradient)" activeDot={{ r: 5, fill: '#22d3ee', stroke: '#0b1224', strokeWidth: 2 }} />
+                        </AreaChart>
                     </ResponsiveContainer>
-                </div>
+                </ChartCard>
 
-                {/* Distribución por Estados */}
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                    <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                        📊 Estado de la Colección
-                    </h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                        <BarChart data={statusChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                            <XAxis dataKey="name" tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                            <YAxis tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                            <Tooltip content={<CustomTooltip />} />
-                            <Bar dataKey="count" radius={[8, 8, 0, 0]} fill="#3B82F6">
-                                {statusChartData.map((entry, index) => (
-                                    <Cell key={`cell-${index}`} fill={STATUS_COLORS[entry.name] || '#6B7280'} />
-                                ))}
+                <ChartCard title="Progreso y equilibrio" subtitle="Avance de los juegos jugables" icon="target" tone="cyan">
+                    <div className="gauge-wrap">
+                        <div className="gauge" style={{ '--value': averageProgress }} role="img" aria-label={`Progreso medio ${averageProgress}%`}>
+                            <div><p className="gauge-value">{averageProgress}%</p><p className="gauge-label">progreso medio</p></div>
+                        </div>
+                        <div className="min-w-[10rem] flex-1 space-y-3">
+                            {balanceRows.map((row) => (
+                                <div key={row.label} className="balance-row">
+                                    <div className="balance-row-head"><span>{row.label}</span><strong>{row.count}</strong></div>
+                                    <div className="progress-track h-2"><div className="progress-bar" style={{ width: `${Math.max(0, Math.min(100, row.percent))}%`, background: row.color }} /></div>
+                                </div>
+                            ))}
+                            <div className="flex flex-wrap gap-2 pt-1">
+                                <span className="badge badge-neutral"><Icon name="library" size={12} /> {trackableGames.length} jugables</span>
+                                <span className="badge badge-online"><Icon name="globe" size={12} /> {onlineCount} online</span>
+                            </div>
+                        </div>
+                    </div>
+                </ChartCard>
+            </div>
+
+            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+                <ChartCard title="Estado de la colección" subtitle="Distribución actual de todos tus juegos" icon="layers" tone="amber">
+                    <ResponsiveContainer width="100%" height={220}>
+                        <BarChart data={statusChartData} margin={{ top: 10, right: 8, left: -22, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 6" stroke="var(--chart-grid)" vertical={false} />
+                            <XAxis dataKey="name" tick={{ fill: 'var(--chart-tick)', fontSize: 10 }} tickLine={false} axisLine={false} interval={0} />
+                            <YAxis allowDecimals={false} tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                            <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                            <Bar dataKey="count" radius={[7, 7, 3, 3]} maxBarSize={48}>
+                                {statusChartData.map((entry) => <Cell key={entry.name} fill={STATUS_COLORS[entry.name] || '#64748b'} />)}
                             </Bar>
                         </BarChart>
                     </ResponsiveContainer>
-                </div>
+                    <Legend items={statusLegend} />
+                </ChartCard>
+
+                <ChartCard title="Plataformas" subtitle="Dónde vive tu colección" icon="gamepad" tone="blue">
+                    {platformChartData.length ? (
+                        <>
+                            <ResponsiveContainer width="100%" height={205}>
+                                <PieChart>
+                                    <Pie data={platformChartData} dataKey="count" nameKey="name" innerRadius={56} outerRadius={88} paddingAngle={3} stroke="none">
+                                        {platformChartData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
+                                    </Pie>
+                                    <Tooltip content={<ChartTooltip />} />
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <Legend items={platformChartData.map((item) => ({ name: item.name, color: item.color, extra: `${item.count} · ${item.percentage}%` }))} />
+                        </>
+                    ) : <ChartEmpty message="Añade juegos para ver tus plataformas." />}
+                </ChartCard>
+
+                <ChartCard title="Online vs jugables" subtitle="Qué parte de la colección entra al progreso" icon="globe" tone="cyan">
+                    {onlineChartData.length ? (
+                        <>
+                            <ResponsiveContainer width="100%" height={205}>
+                                <PieChart>
+                                    <Pie data={onlineChartData} dataKey="count" nameKey="name" innerRadius={56} outerRadius={88} paddingAngle={4} stroke="none">
+                                        {onlineChartData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
+                                    </Pie>
+                                    <Tooltip content={<ChartTooltip />} />
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <Legend items={onlineChartData.map((item) => ({ name: item.name, color: item.color, extra: `${item.count} juegos` }))} />
+                        </>
+                    ) : <ChartEmpty message="Sin datos de tipo de juego." />}
+                </ChartCard>
             </div>
 
-            {/* Gráficos secundarios */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                {/* Distribución de Ratings */}
-                {ratingDistributionData.length > 0 && (
-                    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                        <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                            ⭐ Distribución de Calificaciones
-                        </h3>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <BarChart data={ratingDistributionData} layout="horizontal">
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                                <XAxis type="number" tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                                <YAxis dataKey="range" type="category" tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                                <Tooltip content={<CustomTooltip />} />
-                                <Bar dataKey="count" fill="#F59E0B" radius={[0, 4, 4, 0]}>
-                                    {ratingDistributionData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={RATING_COLORS[index]} />
-                                    ))}
+            <div className="grid gap-4 lg:grid-cols-2">
+                <ChartCard title="Distribución de calificaciones" subtitle="Cómo puntúas lo que juegas" icon="star" tone="gold">
+                    {ratedGames.length ? (
+                        <ResponsiveContainer width="100%" height={260}>
+                            <BarChart data={ratingDistributionData} layout="vertical" margin={{ top: 5, right: 18, left: 4, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 6" stroke="var(--chart-grid)" horizontal={false} />
+                                <XAxis type="number" allowDecimals={false} tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                                <YAxis dataKey="range" type="category" tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} width={42} />
+                                <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                                <Bar dataKey="count" radius={[3, 7, 7, 3]} maxBarSize={24}>
+                                    {ratingDistributionData.map((entry) => <Cell key={entry.range} fill={entry.color} />)}
                                 </Bar>
                             </BarChart>
                         </ResponsiveContainer>
-                    </div>
-                )}
+                    ) : <ChartEmpty message="Puntúa tus juegos para descubrir tus preferencias." />}
+                </ChartCard>
 
-                {/* Juegos Agregados por Mes */}
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                    <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                        📈 Actividad Mensual (Últimos 8 meses)
-                    </h3>
-                    <ResponsiveContainer width="100%" height={300}>
-                        <AreaChart data={last8Months} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                            <defs>
-                                <linearGradient id="colorGames" x1="0" y1="0" x2="0" y2="1">
-                                    <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.8}/>
-                                    <stop offset="95%" stopColor="#3B82F6" stopOpacity={0.1}/>
-                                </linearGradient>
-                            </defs>
-                            <XAxis dataKey="month" tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} />
-                            <YAxis tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                            <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                            <Tooltip content={<CustomTooltip />} />
-                            <Area 
-                                type="monotone" 
-                                dataKey="games" 
-                                stroke="#3B82F6" 
-                                fillOpacity={1} 
-                                fill="url(#colorGames)"
-                                strokeWidth={3}
-                            />
-                        </AreaChart>
-                    </ResponsiveContainer>
-                </div>
-            </div>
-
-            {/* Estadísticas adicionales */}
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
-                {/* Rating Promedio por Plataforma */}
-                {ratingChartData.length > 0 && (
-                    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                        <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                            🏆 Rating Promedio por Plataforma
-                        </h3>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <BarChart data={ratingChartData} margin={{ top: 20, right: 30, left: 20, bottom: 5 }}>
-                                <CartesianGrid strokeDasharray="3 3" stroke="var(--chart-grid)" />
-                                <XAxis dataKey="platform" tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                                <YAxis domain={[0, 10]} tick={{ fill: 'var(--chart-tick)', fontSize: 12 }} />
-                                <Tooltip content={<CustomTooltip />} />
-                                <Bar dataKey="rating" fill="#8B5CF6" radius={[4, 4, 0, 0]} />
+                <ChartCard title="Rating medio por plataforma" subtitle="Dónde encuentras tus mejores experiencias" icon="trophy" tone="violet">
+                    {ratingChartData.length ? (
+                        <ResponsiveContainer width="100%" height={260}>
+                            <BarChart data={ratingChartData} margin={{ top: 10, right: 10, left: -22, bottom: 0 }}>
+                                <CartesianGrid strokeDasharray="3 6" stroke="var(--chart-grid)" vertical={false} />
+                                <XAxis dataKey="platform" tick={{ fill: 'var(--chart-tick)', fontSize: 10 }} tickLine={false} axisLine={false} />
+                                <YAxis domain={[0, 10]} tick={{ fill: 'var(--chart-tick)', fontSize: 11 }} tickLine={false} axisLine={false} />
+                                <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                                <Bar dataKey="rating" radius={[7, 7, 3, 3]} maxBarSize={48}>
+                                    {ratingChartData.map((entry, index) => <Cell key={entry.platform} fill={PLATFORM_COLORS[index % PLATFORM_COLORS.length]} />)}
+                                </Bar>
                             </BarChart>
                         </ResponsiveContainer>
-                    </div>
-                )}
-
-                {/* Distribución tiendas PC */}
-                {pcStoreChartData.length > 0 && (
-                    <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                        <h3 className="text-xl font-bold text-white mb-4 flex items-center gap-2">
-                            🛒 Tiendas PC Favoritas
-                        </h3>
-                        <ResponsiveContainer width="100%" height={300}>
-                            <PieChart>
-                                <Pie
-                                    data={pcStoreChartData}
-                                    cx="50%"
-                                    cy="50%"
-                                    outerRadius={80}
-                                    fill="#8884d8"
-                                    dataKey="count"
-                                    label={({store, percentage}) => `${store} (${percentage}%)`}
-                                >
-                                    {pcStoreChartData.map((entry, index) => (
-                                        <Cell key={`cell-${index}`} fill={PLATFORM_COLORS[index % PLATFORM_COLORS.length]} />
-                                    ))}
-                                </Pie>
-                                <Tooltip content={<CustomTooltip />} />
-                            </PieChart>
-                        </ResponsiveContainer>
-                    </div>
-                )}
+                    ) : <ChartEmpty message="Aún no hay ratings por plataforma." />}
+                    {bestPlatform && <p className="mt-2 text-[0.7rem] text-[color:var(--text-3)]"><Icon name="trophy" size={12} className="inline mr-1 text-[color:var(--gold-text)]" /> Mejor plataforma: <strong className="text-[color:var(--text-2)]">{bestPlatform}</strong></p>}
+                </ChartCard>
             </div>
 
-            {/* Top Juegos */}
-            {topRatedGames.length > 0 && (
-                <div className="bg-gray-800 rounded-xl p-6 border border-gray-700">
-                    <h3 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-                        🌟 Top 5 Juegos Mejor Puntuados
-                    </h3>
-                    <div className="space-y-4">
-                        {topRatedGames.map((game, index) => (
-                            <div key={index} className="flex items-center justify-between rounded-lg border border-gray-600 bg-gray-700 p-4 transition hover:border-blue-400/40">
-                                <div className="flex items-center gap-4">
-                                    <div className={`w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-lg ${
-                                        index === 0 ? 'bg-gradient-to-r from-yellow-400 to-yellow-600' : 
-                                        index === 1 ? 'bg-gradient-to-r from-gray-300 to-gray-500' : 
-                                        index === 2 ? 'bg-gradient-to-r from-orange-400 to-orange-600' : 'bg-gradient-to-r from-blue-400 to-blue-600'
-                                    }`}>
-                                        {index + 1}
-                                    </div>
-                                    <div>
-                                        <p className="text-always-white font-semibold" title={game.fullTitle}>{game.title}</p>
-                                        <p className="text-gray-300 text-sm flex items-center gap-2">
-                                            <span className="bg-gray-600 px-2 py-1 rounded text-xs">{game.platform}</span>
-                                        </p>
-                                    </div>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <span className="text-yellow-400 text-lg">⭐</span>
-                                    <span className="text-always-white font-bold text-xl">{game.rating}</span>
-                                    <span className="text-gray-400">/10</span>
-                                </div>
-                            </div>
-                        ))}
-                    </div>
-                </div>
-            )}
+            <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
+                <ChartCard title="Géneros favoritos" subtitle="Los géneros más presentes en tu colección" icon="sparkles" tone="pink">
+                    {genreCounts.length ? (
+                        <>
+                            <ResponsiveContainer width="100%" height={230}>
+                                <BarChart data={genreCounts} layout="vertical" margin={{ top: 5, right: 18, left: 4, bottom: 0 }}>
+                                    <CartesianGrid strokeDasharray="3 6" stroke="var(--chart-grid)" horizontal={false} />
+                                    <XAxis type="number" allowDecimals={false} hide />
+                                    <YAxis dataKey="name" type="category" tick={{ fill: 'var(--chart-tick)', fontSize: 10 }} tickLine={false} axisLine={false} width={82} />
+                                    <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                                    <Bar dataKey="count" fill="#f472b6" radius={[3, 7, 7, 3]} maxBarSize={20} />
+                                </BarChart>
+                            </ResponsiveContainer>
+                            <p className="mt-1 text-[0.68rem] text-[color:var(--text-3)]">{genreTotal} etiquetas de género en total</p>
+                        </>
+                    ) : <ChartEmpty message="Añade géneros a tus juegos para ver esta gráfica." />}
+                </ChartCard>
 
-            {/* Insights y recomendaciones */}
-            <div className="bg-gradient-to-r from-indigo-900 to-purple-900 rounded-xl p-6 border border-indigo-700">
-                <h3 className="text-xl font-bold text-always-white mb-4 flex items-center gap-2">
-                    💡 Insights de tu Colección
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="bg-black/20 rounded-lg p-4">
-                        <h4 className="font-semibold text-indigo-200 mb-2">📊 Análisis de Actividad</h4>
-                        <p className="text-indigo-100 text-sm leading-relaxed">
-                            {avgGamesPerMonth > 0 ? (
-                                `Agregas aproximadamente ${avgGamesPerMonth.toFixed(1)} juegos por mes. 
-                                ${backlogGames > 0 ? `Con tu backlog actual, te tomará unos ${estimatedBacklogMonths} meses terminarlo.` : 'No tienes backlog pendiente.'}`
-                            ) : (
-                                'Agrega más juegos para obtener análisis de tu actividad.'
-                            )}
-                        </p>
+                <ChartCard title="Prioridad de la colección" subtitle="Cómo se reparten tus juegos por prioridad" icon="flag" tone="rose">
+                    <ResponsiveContainer width="100%" height={230}>
+                        <BarChart data={priorityCounts} layout="vertical" margin={{ top: 5, right: 18, left: 4, bottom: 0 }}>
+                            <CartesianGrid strokeDasharray="3 6" stroke="var(--chart-grid)" horizontal={false} />
+                            <XAxis type="number" allowDecimals={false} hide />
+                            <YAxis dataKey="name" type="category" tick={{ fill: 'var(--chart-tick)', fontSize: 10 }} tickLine={false} axisLine={false} width={52} />
+                            <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--surface-2)' }} />
+                            <Bar dataKey="count" radius={[3, 7, 7, 3]} maxBarSize={22}>
+                                {priorityCounts.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
+                            </Bar>
+                        </BarChart>
+                    </ResponsiveContainer>
+                    <Legend items={priorityCounts.map((item) => ({ name: item.name, color: item.color, extra: `${item.count} · ${item.percentage}%` }))} />
+                </ChartCard>
+
+                <ChartCard title="Tiendas PC favoritas" subtitle="Dónde compras tus juegos de PC" icon="layers" tone="amber">
+                    {pcStoreChartData.length ? (
+                        <>
+                            <ResponsiveContainer width="100%" height={205}>
+                                <PieChart>
+                                    <Pie data={pcStoreChartData} dataKey="count" nameKey="name" innerRadius={52} outerRadius={82} paddingAngle={3} stroke="none">
+                                        {pcStoreChartData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
+                                    </Pie>
+                                    <Tooltip content={<ChartTooltip />} />
+                                </PieChart>
+                            </ResponsiveContainer>
+                            <Legend items={pcStoreChartData.map((item) => ({ name: item.name, color: item.color, extra: `${item.count}` }))} />
+                        </>
+                    ) : <ChartEmpty message="Añade la tienda a tus juegos de PC para verlas aquí." />}
+                </ChartCard>
+            </div>
+
+            <div className="grid gap-4 xl:grid-cols-[1.1fr_1fr]">
+                <ChartCard title="Top 5 mejor puntuados" subtitle="Tus experiencias favoritas hasta ahora" icon="trophy" tone="gold">
+                    {topRatedGames.length ? (
+                        <div className="top-list">
+                            {topRatedGames.map((game, index) => (
+                                <div key={game.id ?? index} className="top-item">
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        <span className={`top-rank ${index === 0 ? 'top-rank-1' : index === 1 ? 'top-rank-2' : index === 2 ? 'top-rank-3' : ''}`}>{index + 1}</span>
+                                        <div className="min-w-0">
+                                            <p className="truncate text-sm font-bold text-[color:var(--text)]" title={game.fullTitle}>{game.title}</p>
+                                            <p className="mt-0.5 text-[0.68rem] text-[color:var(--text-3)]">{game.platform}</p>
+                                        </div>
+                                    </div>
+                                    <div className="flex shrink-0 items-baseline gap-1 text-[color:var(--gold-text)]">
+                                        <Icon name="star" size={14} />
+                                        <span className="text-lg font-black">{Number(game.rating).toFixed(1)}</span>
+                                        <span className="text-[0.68rem] text-[color:var(--text-3)]">/10</span>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    ) : <ChartEmpty message="Puntúa tus juegos para ver el top." />}
+                </ChartCard>
+
+                <section className="stats-card">
+                    <div className="chart-head">
+                        <div><h3 className="chart-title">Insights de tu colección</h3><p className="chart-subtitle">Lecturas rápidas para decidir tu próxima partida</p></div>
+                        <span className="chart-icon tone-violet"><Icon name="sparkles" size={17} /></span>
                     </div>
-                    
-                    <div className="bg-black/20 rounded-lg p-4">
-                        <h4 className="font-semibold text-indigo-200 mb-2">🎯 Recomendaciones</h4>
-                        <p className="text-indigo-100 text-sm leading-relaxed">
-                            {replayabilityRate < 30 ? 
-                                'Considera buscar juegos con mayor valor de replay para maximizar tu inversión.' :
-                                replayabilityRate > 70 ?
-                                '¡Excelente! Tienes buen ojo para juegos con alta rejugabilidad.' :
-                                'Tienes un buen balance entre juegos únicos y rejugables.'
-                            }
-                        </p>
+                    <div className="insight-grid">
+                        <div className="insight-card">
+                            <h4 className="insight-title"><Icon name="chart" size={15} className="text-[color:var(--accent)]" /> Análisis de actividad</h4>
+                            <p className="insight-text">
+                                {avgGamesPerMonth > 0
+                                    ? `Añades aproximadamente ${avgGamesPerMonth.toFixed(1)} juegos por mes. ${backlogGames > 0 ? `Con tu backlog actual, te tomaría unos ${estimatedBacklogMonths} meses vaciarlo.` : 'No tienes backlog pendiente.'}`
+                                    : 'Añade más juegos durante algunos meses para obtener una estimación de tu ritmo.'}
+                            </p>
+                        </div>
+                        <div className="insight-card">
+                            <h4 className="insight-title"><Icon name="target" size={15} className="text-[color:var(--violet-text)]" /> Recomendación</h4>
+                            <p className="insight-text">
+                                {replayabilityRate < 30
+                                    ? 'Prueba juegos con mayor valor de rejugabilidad para sacar más partido a tu colección.'
+                                    : replayabilityRate > 70
+                                        ? '¡Excelente! Tienes muy buen ojo para juegos con alta rejugabilidad.'
+                                        : 'Tienes un buen equilibrio entre experiencias únicas y juegos rejugables.'}
+                            </p>
+                        </div>
                     </div>
-                </div>
+                </section>
             </div>
         </div>
     );
 };
 
-Statistics.propTypes = {
-    games: PropTypes.array.isRequired,
-};
+ChartTooltip.propTypes = { active: PropTypes.bool, payload: PropTypes.array, label: PropTypes.oneOfType([PropTypes.string, PropTypes.number]) };
+StatTile.propTypes = { title: PropTypes.string.isRequired, value: PropTypes.string.isRequired, detail: PropTypes.string.isRequired, icon: PropTypes.string.isRequired, tone: PropTypes.string.isRequired };
+ChartCard.propTypes = { title: PropTypes.string.isRequired, subtitle: PropTypes.string, icon: PropTypes.string.isRequired, tone: PropTypes.string, children: PropTypes.node.isRequired, className: PropTypes.string };
+ChartEmpty.propTypes = { message: PropTypes.string.isRequired };
+Legend.propTypes = { items: PropTypes.array.isRequired };
+Statistics.propTypes = { games: PropTypes.array.isRequired };
 
 export default memo(Statistics);
