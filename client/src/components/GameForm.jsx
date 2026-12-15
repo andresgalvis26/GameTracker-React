@@ -7,6 +7,7 @@ import Icon from './Icon';
 import { getStatusMeta } from '../utils/gameUi';
 
 const isPerGameCover = (key) => /(^|\/)game-covers\/[^/]+\//.test(key) || key.startsWith('uploads/games/');
+const errorFieldIds = { title: 'game-title', rating: 'rating', imageUrl: 'image-url', coverFile: 'cover-file', hoursPlayed: 'hours-played', progress: 'progress' };
 
 const spanishish = (value) => /[áéíóñ¿¡]|\b(de|la|el|los|las|que|por|para|con|una|un|juego|aventura|historia|mecánicas)\b/i.test(String(value || ''));
 
@@ -161,13 +162,14 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
         event.preventDefault();
         const nextErrors = {};
         if (!form.title.trim()) nextErrors.title = 'Escribe el nombre del juego.';
-        if (form.rating !== '' && (Number(form.rating) < 0 || Number(form.rating) > 10)) nextErrors.rating = 'La puntuación debe estar entre 0 y 10.';
+        if (form.rating !== '' && (!Number.isFinite(Number(form.rating)) || Number(form.rating) < 0 || Number(form.rating) > 10)) nextErrors.rating = 'La puntuación debe estar entre 0 y 10.';
         if (form.imageUrl && !/^https?:\/\//i.test(form.imageUrl) && !form.imageUrl.startsWith('/')) nextErrors.imageUrl = 'Usa una URL http(s) válida.';
         if (form.coverFile && form.coverFile.size > 5 * 1024 * 1024) nextErrors.coverFile = 'La imagen excede los 5 MB.';
-        if (form.hoursPlayed !== '' && (Number.isNaN(Number(form.hoursPlayed)) || Number(form.hoursPlayed) < 0)) nextErrors.hoursPlayed = 'Las horas deben ser un número positivo.';
-        if (form.progress !== '' && (Number.isNaN(Number(form.progress)) || Number(form.progress) < 0 || Number(form.progress) > 100)) nextErrors.progress = 'El progreso debe estar entre 0 y 100.';
+        if (form.hoursPlayed !== '' && (!Number.isFinite(Number(form.hoursPlayed)) || Number(form.hoursPlayed) < 0)) nextErrors.hoursPlayed = 'Las horas deben ser un número positivo.';
+        if (form.progress !== '' && (!Number.isInteger(Number(form.progress)) || Number(form.progress) < 0 || Number(form.progress) > 100)) nextErrors.progress = 'El progreso debe ser un número entero entre 0 y 100.';
         setErrors(nextErrors);
-        if (!Object.keys(nextErrors).length) onSubmit(event);
+        if (Object.keys(nextErrors).length) requestAnimationFrame(() => errorSummaryRef.current?.focus());
+        else onSubmit(event);
     };
 
     return (

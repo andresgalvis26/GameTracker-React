@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Icon from './Icon';
 
@@ -44,6 +44,15 @@ const Navbar = ({
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [goalDraft, setGoalDraft] = useState('');
     const [isGoalOpen, setIsGoalOpen] = useState(false);
+    const menuButtonRef = useRef(null);
+    const goalButtonRef = useRef(null);
+    const closeGoal = () => {
+        setIsGoalOpen(false);
+        requestAnimationFrame(() => {
+            const target = goalButtonRef.current?.getClientRects().length ? goalButtonRef.current : menuButtonRef.current;
+            target?.focus();
+        });
+    };
 
     const completionPercentage = trackedTotal === 0 ? 0 : Math.round((gamesCompleted / trackedTotal) * 100);
 
@@ -56,7 +65,7 @@ const Navbar = ({
         event.preventDefault();
         const value = Number(goalDraft);
         onSetYearGoal(Number.isFinite(value) && value > 0 ? Math.floor(value) : null);
-        setIsGoalOpen(false);
+        closeGoal();
     };
 
     const clearGoal = () => {

@@ -3,6 +3,12 @@ import { getGameTargetYear } from '../constants/gameOptions';
 import Icon from './Icon';
 import { getStatusMeta } from '../utils/gameUi';
 
+const statusStyles = {
+    Jugando: 'bg-blue-600 text-always-white',
+    Completado: 'bg-emerald-600 text-always-white',
+    Backlog: 'bg-amber-500 text-gray-950'
+};
+
 const RandomGameModal = ({ game = null, onReroll, onPlay, onOpen, onClose }) => {
     if (!game) {
         return (

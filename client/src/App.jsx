@@ -21,6 +21,7 @@ import { useGameFilters } from './hooks/useGameFilters';
 import { useGames } from './hooks/useGames';
 import { useTheme } from './hooks/useTheme';
 import { useYearGoal } from './hooks/useYearGoal';
+import { apiErrorText } from './utils/apiErrors';
 
 const Statistics = lazy(() => import('./components/Statistics'));
 
@@ -124,14 +125,14 @@ function App() {
             hoursPlayed: form.hoursPlayed === '' ? null : Number(form.hoursPlayed),
             wishlist: Boolean(form.wishlist),
             genres: Array.isArray(form.genres) ? form.genres : [],
-            progress: form.progress === '' ? null : Math.max(0, Math.min(100, Number(form.progress)))
+            progress: form.progress === '' ? 0 : Number(form.progress)
         };
         try {
             if (editingId) await updateGame(editingId, payload, coverFile); else await createGame(payload, coverFile);
             await resetForm(true);
             await Swal.fire({ ...alertBase, title: editingId ? 'Juego actualizado' : 'Juego agregado', icon: 'success', timer: 1400, showConfirmButton: false });
         } catch (requestError) {
-            await Swal.fire({ ...alertBase, title: 'No se pudo guardar', text: requestError.response?.data?.mensaje || requestError.response?.data?.message || 'Comprueba la conexión con la API.', icon: 'error' });
+            await Swal.fire({ ...alertBase, title: 'No se pudo guardar', text: apiErrorText(requestError, 'No se pudo guardar el juego.'), customClass: { htmlContainer: 'whitespace-pre-line text-left' }, icon: 'error' });
         }
     };
 
@@ -141,8 +142,8 @@ function App() {
             setRandomOpen(false);
             await Swal.fire({ ...alertBase, title: '¡A jugar!', text: `"${game.title}" pasa a Jugando.`, icon: 'success', timer: 1400, showConfirmButton: false });
             await reload();
-        } catch {
-            await Swal.fire({ ...alertBase, title: 'No se pudo actualizar', icon: 'error' });
+        } catch (requestError) {
+            await Swal.fire({ ...alertBase, title: 'No se pudo actualizar', text: apiErrorText(requestError, 'No se pudo actualizar el juego.'), customClass: { htmlContainer: 'whitespace-pre-line text-left' }, icon: 'error' });
         }
     };
 

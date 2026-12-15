@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { gamesApi } from '../services/api';
+import { apiErrorText } from '../utils/apiErrors';
 
 /**
  * Carga la biblioteca de portadas desde R2 (GET /api/games/covers).
@@ -17,7 +18,7 @@ export const useCovers = (isAuthenticated, enabled) => {
             const response = await gamesApi.covers();
             setCovers(response.data);
         } catch (requestError) {
-            setCoversError(requestError.response?.data?.message || 'No se pudieron cargar las portadas.');
+            setCoversError(apiErrorText(requestError, 'No se pudieron cargar las portadas.'));
         } finally {
             setIsLoadingCovers(false);
         }
@@ -30,7 +31,7 @@ export const useCovers = (isAuthenticated, enabled) => {
         setCoversError('');
         gamesApi.covers()
             .then((response) => { if (!cancelled) setCovers(response.data); })
-            .catch((requestError) => { if (!cancelled) setCoversError(requestError.response?.data?.message || 'No se pudieron cargar las portadas.'); })
+            .catch((requestError) => { if (!cancelled) setCoversError(apiErrorText(requestError, 'No se pudieron cargar las portadas.')); })
             .finally(() => { if (!cancelled) setIsLoadingCovers(false); });
         return () => { cancelled = true; };
     }, [isAuthenticated, enabled]);
