@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import { coverLabel } from '../constants/coverOptions';
 import { PC_STORES, PLATFORMS, STATUSES, GENRES } from '../constants/gameOptions';
 import { generate, looksLikeReasoning, sanitizeAiText } from '../services/aiService';
+import FormSelect from './FormSelect';
 import Icon from './Icon';
 import { getStatusMeta } from '../utils/gameUi';
 
@@ -415,7 +416,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
                             </div>
                             <div className="grid gap-4 sm:grid-cols-2">
                                 {form.platform === 'PC' && (
-                                    <Select id="pc-store" label="Tienda de PC" value={form.pcStore} options={PC_STORES} empty="Sin especificar" onChange={(value) => update({ pcStore: value })} />
+                                    <FormSelect id="pc-store" label="Tienda de PC" value={form.pcStore} options={PC_STORES} empty="Sin especificar" onChange={(value) => update({ pcStore: value })} icon="store" />
                                 )}
                                 <ToggleCard
                                     checked={Boolean(form.isOnline)}
@@ -456,7 +457,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
                                 <div className="mt-1 flex items-center justify-between text-[0.68rem] text-[color:var(--text-3)]"><span>0%</span>{form.progress !== '' && <button type="button" onClick={() => update({ progress: '' })} className="underline hover:text-[color:var(--text)]">Limpiar</button>}<span>100%</span></div>
                                 {errors.progress && <ErrorMessage>{errors.progress}</ErrorMessage>}
                             </div>
-                            <Select id="target-year" label={completed ? 'Año de completado' : 'Año objetivo'} value={form.targetYear} options={years().map(String)} empty="Sin especificar" onChange={(value) => update({ targetYear: value })} />
+                            <FormSelect id="target-year" label={completed ? 'Año de completado' : 'Año objetivo'} value={form.targetYear} options={years().map(String)} empty="Sin especificar" onChange={(value) => update({ targetYear: value })} icon="calendar" />
                             <label htmlFor="hours-played" className="field-label">Horas jugadas <span className="font-normal text-[color:var(--text-3)]">(opcional)</span>
                                 <input id="hours-played" type="number" min="0" step="0.5" inputMode="decimal" value={form.hoursPlayed} onChange={(event) => update({ hoursPlayed: event.target.value })} placeholder="Ej. 12.5" className={`field mt-1.5 ${errors.hoursPlayed ? 'field-error' : ''}`} />
                                 {errors.hoursPlayed && <ErrorMessage>{errors.hoursPlayed}</ErrorMessage>}
@@ -539,17 +540,6 @@ const AiLoadingPanel = ({ status }) => (
         </div>
     </div>
 );
-const Select = ({ id, label, value, options, empty, onChange }) => (
-    <label htmlFor={id} className="field-label">{label}
-        <span className="select-shell mt-1.5 block">
-            <select id={id} value={value} onChange={(event) => onChange(event.target.value)} className="field field-select">
-                <option value="">{empty}</option>
-                {options.map((option) => <option key={option} value={option}>{option}</option>)}
-            </select>
-            <Icon name="chevronDown" size={14} />
-        </span>
-    </label>
-);
 const ToggleCard = ({ label, title, hint, checked, onChange, icon = 'bookmark', tone = 'blue' }) => (
     <label className={`toggle-card tone-${tone} ${checked ? 'toggle-card-active' : ''}`}>
         <input type="checkbox" checked={checked} onChange={(event) => onChange(event.target.checked)} />
@@ -563,7 +553,6 @@ const ToggleCard = ({ label, title, hint, checked, onChange, icon = 'bookmark', 
 ErrorMessage.propTypes = { children: PropTypes.node.isRequired };
 AiButton.propTypes = { onClick: PropTypes.func.isRequired, loading: PropTypes.bool.isRequired, idleLabel: PropTypes.node.isRequired, loadingLabel: PropTypes.node.isRequired };
 AiLoadingPanel.propTypes = { status: PropTypes.string.isRequired };
-Select.propTypes = { id: PropTypes.string.isRequired, label: PropTypes.string.isRequired, value: PropTypes.string.isRequired, options: PropTypes.arrayOf(PropTypes.string).isRequired, empty: PropTypes.string.isRequired, onChange: PropTypes.func.isRequired };
 ToggleCard.propTypes = { label: PropTypes.string, title: PropTypes.string, hint: PropTypes.string, checked: PropTypes.bool.isRequired, onChange: PropTypes.func.isRequired, icon: PropTypes.string, tone: PropTypes.string };
 GameForm.propTypes = {
     form: PropTypes.object.isRequired,
