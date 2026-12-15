@@ -2,10 +2,10 @@ import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Icon from './Icon';
 
-const GoalEditor = ({ id, yearGoal, completedThisYear, goalDraft, setGoalDraft, onSave, onClear }) => {
+const GoalEditor = ({ id, formId, yearGoal, completedThisYear, goalDraft, setGoalDraft, onSave, onClear, onEscape }) => {
     const goalPercent = yearGoal ? Math.min(100, Math.round((completedThisYear / yearGoal) * 100)) : 0;
     return (
-        <form onSubmit={onSave} className="mt-3 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface-2)] p-3">
+        <form id={formId} onSubmit={onSave} onKeyDown={(event) => { if (event.key === 'Escape') { event.preventDefault(); onEscape(); } }} className="mt-3 rounded-xl border border-[color:var(--border)] bg-[color:var(--surface-2)] p-3">
             <div className="flex items-center justify-between gap-2">
                 <label htmlFor={id} className="text-[0.68rem] font-bold uppercase tracking-[0.12em] text-violet-300">
                     Meta {new Date().getFullYear()}
@@ -45,12 +45,13 @@ const Navbar = ({
     const [goalDraft, setGoalDraft] = useState('');
     const [isGoalOpen, setIsGoalOpen] = useState(false);
     const menuButtonRef = useRef(null);
-    const goalButtonRef = useRef(null);
+    const desktopGoalButtonRef = useRef(null);
+    const mobileGoalButtonRef = useRef(null);
     const closeGoal = () => {
         setIsGoalOpen(false);
         requestAnimationFrame(() => {
-            const target = goalButtonRef.current?.getClientRects().length ? goalButtonRef.current : menuButtonRef.current;
-            target?.focus();
+            const candidates = [desktopGoalButtonRef.current, mobileGoalButtonRef.current, menuButtonRef.current];
+            candidates.find((element) => element?.getClientRects().length)?.focus();
         });
     };
 
@@ -70,7 +71,7 @@ const Navbar = ({
 
     const clearGoal = () => {
         onSetYearGoal(null);
-        setIsGoalOpen(false);
+        closeGoal();
     };
 
     const cycleView = (nextView) => {
@@ -113,7 +114,7 @@ const Navbar = ({
                             </div>
                             <span className="text-2xl font-black tracking-[-0.05em] text-[color:var(--accent)]">{completionPercentage}%</span>
                         </div>
-                        <div className="progress-track mt-3">
+                        <div className="progress-track mt-3" role="progressbar" aria-label="Progreso jugable" aria-valuemin="0" aria-valuemax="100" aria-valuenow={completionPercentage}>
                             <div className="progress-bar" style={{ width: `${completionPercentage}%` }} />
                         </div>
                         <div className="sidebar-stat-grid mt-3">
@@ -130,11 +131,11 @@ const Navbar = ({
                                 <p className="sidebar-section-label !m-0 !px-0">Meta anual</p>
                                 <p className="mt-1 text-[0.7rem] text-[color:var(--text-2)]">{completedThisYear} completados en {new Date().getFullYear()}</p>
                             </div>
-                            <button type="button" onClick={toggleGoal} className="icon-btn icon-btn-xs" aria-label="Editar meta anual" aria-expanded={isGoalOpen}>
+                            <button ref={desktopGoalButtonRef} type="button" onClick={toggleGoal} className="icon-btn icon-btn-xs" aria-label="Editar meta anual" aria-expanded={isGoalOpen} aria-controls="goal-editor-desktop">
                                 <Icon name="target" size={15} />
                             </button>
                         </div>
-                        {isGoalOpen && <GoalEditor id="year-goal-desktop" yearGoal={yearGoal} completedThisYear={completedThisYear} goalDraft={goalDraft} setGoalDraft={setGoalDraft} onSave={saveGoal} onClear={clearGoal} />}
+                        {isGoalOpen && <GoalEditor id="year-goal-desktop" formId="goal-editor-desktop" yearGoal={yearGoal} completedThisYear={completedThisYear} goalDraft={goalDraft} setGoalDraft={setGoalDraft} onSave={saveGoal} onClear={clearGoal} onEscape={closeGoal} />}
                     </div>
                 </div>
 
@@ -165,14 +166,14 @@ const Navbar = ({
                     <button type="button" onClick={onToggleTheme} className="icon-btn icon-btn-xs" aria-label={theme === 'dark' ? 'Activar modo claro' : 'Activar modo oscuro'}>
                         <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={15} />
                     </button>
-                    <button type="button" onClick={() => setIsMenuOpen((open) => !open)} className="icon-btn icon-btn-xs" aria-expanded={isMenuOpen} aria-controls="mobile-menu" aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}>
+                    <button ref={menuButtonRef} type="button" onClick={() => setIsMenuOpen((open) => !open)} className="icon-btn icon-btn-xs" aria-expanded={isMenuOpen} aria-controls="mobile-menu" aria-label={isMenuOpen ? 'Cerrar menú' : 'Abrir menú'}>
                         <Icon name={isMenuOpen ? 'close' : 'menu'} size={16} />
                     </button>
                 </div>
             </header>
 
             {isMenuOpen && (
-                <div id="mobile-menu" className="mobile-menu lg:hidden">
+                <div id="mobile-menu" className="mobile-menu lg:hidden" onKeyDown={(event) => { if (event.key === 'Escape') { setIsMenuOpen(false); requestAnimationFrame(() => menuButtonRef.current?.focus()); } }}>
                     <div className="grid grid-cols-2 gap-2">
                         <div className="surface-inset rounded-xl p-3"><p className="text-lg font-black text-[color:var(--accent)]">{totalGames}</p><p className="text-[0.62rem] text-[color:var(--text-3)]">Total de juegos</p></div>
                         <div className="surface-inset rounded-xl p-3"><p className="text-lg font-black text-[color:var(--emerald-text)]">{gamesCompleted}</p><p className="text-[0.62rem] text-[color:var(--text-3)]">Completados</p></div>
@@ -181,14 +182,14 @@ const Navbar = ({
                     </div>
                     <div className="mt-3 rounded-xl border border-line bg-[color:var(--surface-2)] p-3">
                         <div className="flex items-center justify-between text-xs"><span className="text-[color:var(--text-2)]">Progreso jugable</span><strong className="text-[color:var(--accent)]">{completionPercentage}%</strong></div>
-                        <div className="progress-track mt-2"><div className="progress-bar" style={{ width: `${completionPercentage}%` }} /></div>
+                        <div className="progress-track mt-2" role="progressbar" aria-label="Progreso jugable" aria-valuemin="0" aria-valuemax="100" aria-valuenow={completionPercentage}><div className="progress-bar" style={{ width: `${completionPercentage}%` }} /></div>
                     </div>
                     <div className="mt-3 rounded-xl border border-line bg-[color:var(--surface-2)] p-3">
                         <div className="flex items-center justify-between gap-2">
                             <div><p className="text-[0.64rem] font-bold uppercase tracking-[0.12em] text-violet-300">Meta {new Date().getFullYear()}</p><p className="mt-1 text-xs text-[color:var(--text-2)]">{completedThisYear}{yearGoal ? `/${yearGoal}` : ''} completados</p></div>
-                            <button type="button" onClick={toggleGoal} className="icon-btn icon-btn-xs" aria-label="Editar meta anual" aria-expanded={isGoalOpen}><Icon name="target" size={15} /></button>
+                            <button ref={mobileGoalButtonRef} type="button" onClick={toggleGoal} className="icon-btn icon-btn-xs" aria-label="Editar meta anual" aria-expanded={isGoalOpen} aria-controls="goal-editor-mobile"><Icon name="target" size={15} /></button>
                         </div>
-                        {isGoalOpen && <GoalEditor id="year-goal-mobile" yearGoal={yearGoal} completedThisYear={completedThisYear} goalDraft={goalDraft} setGoalDraft={setGoalDraft} onSave={saveGoal} onClear={clearGoal} />}
+                        {isGoalOpen && <GoalEditor id="year-goal-mobile" formId="goal-editor-mobile" yearGoal={yearGoal} completedThisYear={completedThisYear} goalDraft={goalDraft} setGoalDraft={setGoalDraft} onSave={saveGoal} onClear={clearGoal} onEscape={closeGoal} />}
                     </div>
                     <div className="mt-3 grid grid-cols-2 gap-2">
                         <button type="button" onClick={() => { setIsMenuOpen(false); onOpenSettings(); }} className="btn btn-secondary btn-sm"><Icon name="settings" size={15} /> IA</button>
@@ -211,12 +212,14 @@ const Navbar = ({
 
 GoalEditor.propTypes = {
     id: PropTypes.string.isRequired,
+    formId: PropTypes.string.isRequired,
     yearGoal: PropTypes.number,
     completedThisYear: PropTypes.number.isRequired,
     goalDraft: PropTypes.string.isRequired,
     setGoalDraft: PropTypes.func.isRequired,
     onSave: PropTypes.func.isRequired,
-    onClear: PropTypes.func.isRequired
+    onClear: PropTypes.func.isRequired,
+    onEscape: PropTypes.func.isRequired
 };
 
 Navbar.propTypes = {

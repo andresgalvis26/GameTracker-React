@@ -1,6 +1,17 @@
 import PropTypes from 'prop-types';
 import { useEffect, useId, useRef } from 'react';
+import { createPortal } from 'react-dom';
+import Swal from 'sweetalert2';
 import Icon from './Icon';
+
+const focusableSelector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+let openDialogs = 0;
+let wasRootInert = false;
+
+const updateDialogInert = () => {
+    const dialogs = document.querySelectorAll('[role="dialog"]');
+    dialogs.forEach((dialog, index) => { dialog.inert = index < dialogs.length - 1; });
+};
 
 const Modal = ({ isOpen, onClose, title, children, showFooter = true, size = 'default' }) => {
     const dialogRef = useRef(null);
@@ -11,37 +22,77 @@ const Modal = ({ isOpen, onClose, title, children, showFooter = true, size = 'de
 
     useEffect(() => {
         if (!isOpen) return undefined;
+        const opener = document.activeElement;
+        const previousOverflow = document.body.style.overflow;
+        const root = document.getElementById('root');
+        if (!openDialogs) wasRootInert = root?.inert ?? false;
+        openDialogs += 1;
+        if (root) root.inert = true;
+        updateDialogInert();
+
+        const isTopDialog = () => {
+            const dialogs = document.querySelectorAll('[role="dialog"]');
+            return dialogs[dialogs.length - 1] === dialogRef.current;
+        };
+
         const handleKeyDown = (event) => {
-            if (event.key === 'Escape') closeRef.current();
-            if (event.key !== 'Tab' || !dialogRef.current) return;
-            const elements = Array.from(dialogRef.current.querySelectorAll('button, input, select, textarea, a[href], [tabindex]:not([tabindex="-1"])'))
-                .filter((element) => !element.disabled && element.offsetParent !== null);
-            if (!elements.length) return;
+            if (!isTopDialog() || Swal.isVisible()) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                closeRef.current();
+                return;
+            }
+            if (event.key !== 'Tab') return;
+            const elements = Array.from(dialogRef.current.querySelectorAll(focusableSelector))
+                .filter((element) => element.getClientRects().length > 0);
+            if (!elements.length) {
+                event.preventDefault();
+                dialogRef.current.focus();
+                return;
+            }
             const first = elements[0];
             const last = elements[elements.length - 1];
-            if (event.shiftKey && document.activeElement === first) {
+            if (event.shiftKey && (document.activeElement === first || !dialogRef.current.contains(document.activeElement))) {
                 event.preventDefault();
                 last.focus();
-            } else if (!event.shiftKey && document.activeElement === last) {
+            } else if (!event.shiftKey && (document.activeElement === last || !dialogRef.current.contains(document.activeElement))) {
                 event.preventDefault();
                 first.focus();
             }
         };
+
+        const keepFocusInside = (event) => {
+            if (isTopDialog() && !Swal.isVisible() && !dialogRef.current.contains(event.target)) dialogRef.current.focus();
+        };
+
         document.addEventListener('keydown', handleKeyDown);
-        const previousOverflow = document.body.style.overflow;
+        document.addEventListener('focusin', keepFocusInside);
         document.body.style.overflow = 'hidden';
-        requestAnimationFrame(() => dialogRef.current?.focus());
+        dialogRef.current?.focus();
+
         return () => {
             document.removeEventListener('keydown', handleKeyDown);
-            document.body.style.overflow = previousOverflow;
+            document.removeEventListener('focusin', keepFocusInside);
+            openDialogs -= 1;
+            if (!openDialogs) {
+                document.body.style.overflow = previousOverflow;
+                if (root) root.inert = wasRootInert;
+            }
+            requestAnimationFrame(() => {
+                updateDialogInert();
+                const dialogs = document.querySelectorAll('[role="dialog"]');
+                const topDialog = dialogs[dialogs.length - 1];
+                if (opener?.isConnected && (!topDialog || topDialog.contains(opener))) opener.focus();
+                else if (!topDialog) document.getElementById('main-content')?.focus();
+            });
         };
     }, [isOpen]);
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <div className="modal-layer" role="presentation">
-            <button type="button" className="modal-backdrop" onClick={onClose} aria-label="Cerrar modal" tabIndex="-1" />
+            <button type="button" className="modal-backdrop" onClick={onClose} aria-label="Cerrar modal" />
             <div
                 ref={dialogRef}
                 tabIndex="-1"
@@ -66,7 +117,8 @@ const Modal = ({ isOpen, onClose, title, children, showFooter = true, size = 'de
                     </footer>
                 )}
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
 

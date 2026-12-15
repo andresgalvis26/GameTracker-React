@@ -153,8 +153,8 @@ function App() {
         try {
             await deleteGame(game.id);
             await Swal.fire({ ...alertBase, title: 'Juego eliminado', icon: 'success', timer: 1200, showConfirmButton: false });
-        } catch {
-            await Swal.fire({ ...alertBase, title: 'No se pudo eliminar', icon: 'error' });
+        } catch (requestError) {
+            await Swal.fire({ ...alertBase, title: 'No se pudo eliminar', text: apiErrorText(requestError, 'No se pudo eliminar el juego.'), customClass: { htmlContainer: 'whitespace-pre-line text-left' }, icon: 'error' });
         }
     };
 
@@ -164,6 +164,7 @@ function App() {
 
     return (
         <div className="app-bg min-h-screen">
+            <a href="#main-content" className="skip-link">Saltar al contenido principal</a>
             <Navbar
                 totalGames={stats.total}
                 trackedTotal={stats.trackedTotal}
@@ -182,7 +183,7 @@ function App() {
             />
 
             <div className="lg:pl-[280px]">
-                <main className="mx-auto max-w-[1480px] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
+                <main id="main-content" tabIndex="-1" className="mx-auto max-w-[1480px] px-4 pb-28 pt-5 sm:px-6 lg:px-10 lg:pb-12 lg:pt-8">
                     {view === 'collection' ? (
                         <>
                             <header className="collection-header animate-fade-up">

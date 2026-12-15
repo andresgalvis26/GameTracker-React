@@ -29,6 +29,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
     const [coverPreview, setCoverPreview] = useState('');
     const [aiStatus, setAiStatus] = useState('');
     const descriptionRef = useRef(null);
+    const errorSummaryRef = useRef(null);
 
     const update = (changes) => {
         onChange((current) => ({ ...current, ...changes }));
@@ -174,6 +175,18 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
 
     return (
         <form onSubmit={validateAndSubmit} className="game-form" noValidate>
+            {Object.keys(errors).some((field) => errors[field]) && (
+                <div ref={errorSummaryRef} tabIndex="-1" className="mx-4 mt-4 rounded-xl border border-[color:var(--rose-border)] bg-[color:var(--rose-soft)] p-4 text-sm text-[color:var(--rose-text)] sm:mx-5" role="alert">
+                    <p className="font-bold">Revisa estos datos antes de guardar:</p>
+                    <ul className="mt-2 list-disc pl-5">
+                        {Object.entries(errors).filter(([, message]) => message).map(([field, message]) => (
+                            <li key={field}>
+                                <button type="button" className="text-left underline underline-offset-2" onClick={() => document.getElementById(errorFieldIds[field])?.focus()}>{message}</button>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
             <div className="game-form-grid">
                 <aside className="game-form-aside">
                     <div className="flex items-start justify-between gap-2">
@@ -210,7 +223,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
                         )}
                     </div>
 
-                    <div className="mode-tabs" role="tablist" aria-label="Origen de la portada">
+                    <div className="mode-tabs" role="group" aria-label="Origen de la portada">
                         {[
                             { id: 'library', label: 'Biblioteca', icon: 'image' },
                             { id: 'upload', label: 'Subir', icon: 'upload' },
@@ -219,8 +232,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
                             <button
                                 type="button"
                                 key={mode.id}
-                                role="tab"
-                                aria-selected={coverMode === mode.id}
+                                aria-pressed={coverMode === mode.id}
                                 onClick={() => setCoverMode(mode.id)}
                                 className={`mode-tab ${coverMode === mode.id ? 'mode-tab-active' : ''}`}
                             >
