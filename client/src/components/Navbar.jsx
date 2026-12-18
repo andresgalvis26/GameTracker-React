@@ -83,10 +83,10 @@ const Navbar = ({
         <>
             <aside className="sidebar" aria-label="Navegación principal">
                 <div className="sidebar-brand">
-                    <div className="brand-mark"><Icon name="gamepad" size={22} /></div>
+                    <div className="brand-mark"><img src="/android-chrome-192x192.png" alt="" width="42" height="42" /></div>
                     <div>
-                        <p className="sidebar-title">Game Tracker</p>
-                        <p className="sidebar-subtitle">Collection OS</p>
+                        <p className="sidebar-title">GameTracker</p>
+                        <p className="sidebar-subtitle">Colección y progreso</p>
                     </div>
                 </div>
 
@@ -102,6 +102,10 @@ const Navbar = ({
                             <button type="button" onClick={() => onChangeView('statistics')} className={`nav-item ${activeView === 'statistics' ? 'nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
                                 <span className="nav-item-icon"><Icon name="chart" size={18} /></span>
                                 Estadísticas
+                            </button>
+                            <button type="button" onClick={() => onChangeView('storage')} className={`nav-item ${activeView === 'storage' ? 'nav-item-active' : ''}`} aria-current={activeView === 'storage' ? 'page' : undefined}>
+                                <span className="nav-item-icon"><Icon name="drive" size={18} /></span>
+                                Almacenamiento
                             </button>
                         </nav>
                     </div>
@@ -156,10 +160,10 @@ const Navbar = ({
 
             <header className="mobile-header lg:hidden">
                 <div className="flex min-w-0 items-center gap-2.5">
-                    <div className="brand-mark !h-9 !w-9 !rounded-xl"><Icon name="gamepad" size={19} /></div>
+                    <div className="brand-mark !h-9 !w-9 !rounded-xl"><img src="/android-chrome-192x192.png" alt="" width="36" height="36" /></div>
                     <div className="min-w-0">
-                        <p className="truncate text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">Game Tracker</p>
-                        <p className="truncate text-[0.6rem] uppercase tracking-[0.12em] text-[color:var(--text-3)]">Collection OS</p>
+                        <p className="truncate text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">GameTracker</p>
+                        <p className="truncate text-[0.6rem] uppercase tracking-[0.12em] text-[color:var(--text-3)]">Colección y progreso</p>
                     </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -204,6 +208,9 @@ const Navbar = ({
                 </button>
                 <button type="button" onClick={() => cycleView('statistics')} className={`mobile-nav-item ${activeView === 'statistics' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
                     <Icon name="chart" size={17} /> Estadísticas
+                </button>
+                <button type="button" onClick={() => cycleView('storage')} className={`mobile-nav-item ${activeView === 'storage' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'storage' ? 'page' : undefined} aria-label="Almacenamiento">
+                    <Icon name="drive" size={17} /> Almacén
                 </button>
             </nav>
         </>

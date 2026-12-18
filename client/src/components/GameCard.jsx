@@ -8,7 +8,7 @@ const GameCard = ({ game, onDelete, onClick, onEdit }) => {
     const progress = getGameProgress(game);
     const showProgress = progress !== null && !game.isOnline;
     const status = getStatusMeta(game.status);
-    const cover = game.imageUrl || '/GameTracker.ico';
+    const cover = game.imageUrl || '/android-chrome-192x192.png';
 
     return (
         <article className="game-card" aria-labelledby={`game-${game.id}`}>
@@ -19,7 +19,7 @@ const GameCard = ({ game, onDelete, onClick, onEdit }) => {
                         alt={`Portada de ${game.title}`}
                         loading="lazy"
                         decoding="async"
-                        onError={(event) => { event.currentTarget.src = '/GameTracker.ico'; }}
+                        onError={(event) => { event.currentTarget.src = '/android-chrome-192x192.png'; }}
                     />
                     <div className="game-cover-top">
                         <span className={`badge-on-media ${status.className}`}>

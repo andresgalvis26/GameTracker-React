@@ -24,6 +24,7 @@ import { useYearGoal } from './hooks/useYearGoal';
 import { apiErrorText } from './utils/apiErrors';
 
 const Statistics = lazy(() => import('./components/Statistics'));
+const Storage = lazy(() => import('./components/Storage'));
 
 function App() {
     const [isAuthenticated, setIsAuthenticated] = useState(() => Boolean(localStorage.getItem('authToken')));
@@ -59,6 +60,7 @@ function App() {
             const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable;
             if (typing || event.metaKey || event.ctrlKey || event.altKey) return;
             if (anyModalOpen) return;
+            if (view !== 'collection') return;
             if (event.key === '/') {
                 event.preventDefault();
                 setView('collection');
@@ -71,9 +73,9 @@ function App() {
         };
         document.addEventListener('keydown', onKeyDown);
         return () => document.removeEventListener('keydown', onKeyDown);
-    }, [isAuthenticated, anyModalOpen]);
+    }, [isAuthenticated, anyModalOpen, view]);
 
-    if (!isAuthenticated) return <Login onLogin={(token) => { localStorage.setItem('authToken', token); setIsAuthenticated(true); }} />;
+    if (!isAuthenticated) return <Login theme={theme} onLogin={(token) => { localStorage.setItem('authToken', token); setIsAuthenticated(true); }} />;
 
     const trackableGames = games.filter((game) => !game.isOnline);
     const completedGames = trackableGames.filter((game) => game.status === 'Completado');
@@ -271,6 +273,10 @@ function App() {
                                 </>
                             )}
                         </>
+                    ) : view === 'storage' ? (
+                        <Suspense fallback={<Loading message="Cargando almacenamiento..." />}>
+                            <Storage theme={theme} />
+                        </Suspense>
                     ) : (
                         <section aria-labelledby="stats-title" className="animate-fade-up">
                             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
@@ -304,10 +310,10 @@ function App() {
     );
 }
 
-const Loading = () => (
+const Loading = ({ message = 'Cargando tu colección...' }) => (
     <div className="loading-state" role="status" aria-live="polite">
         <span className="spinner" aria-hidden="true" />
-        <p className="text-sm text-[color:var(--text-2)]">Cargando tu colección...</p>
+        <p className="text-sm text-[color:var(--text-2)]">{message}</p>
     </div>
 );
 

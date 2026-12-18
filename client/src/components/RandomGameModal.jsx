@@ -20,7 +20,7 @@ const RandomGameModal = ({ game = null, onReroll, onPlay, onOpen, onClose }) => 
         <div className="p-5 sm:p-7">
             <div className="grid gap-6 sm:grid-cols-[170px_1fr] sm:items-center">
                 <div className="mx-auto aspect-[3/4] w-full max-w-[170px] overflow-hidden rounded-2xl border border-[color:var(--border-strong)] bg-[color:var(--surface-3)] shadow-2xl">
-                    <img src={game.imageUrl || '/GameTracker.ico'} alt={`Portada de ${game.title}`} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.src = '/GameTracker.ico'; }} />
+                    <img src={game.imageUrl || '/android-chrome-192x192.png'} alt={`Portada de ${game.title}`} className="h-full w-full object-cover" onError={(event) => { event.currentTarget.src = '/android-chrome-192x192.png'; }} />
                 </div>
                 <div className="min-w-0 text-center sm:text-left">
                     <p className="eyebrow justify-center sm:justify-start"><span className="eyebrow-dot" /> El azar ha dicho...</p>

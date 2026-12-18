@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ============================================================
-   Game Tracker — Design System
+   GameTracker — Design System
    Dark-first, cinematic collection OS. Light theme supported.
    ============================================================ */
 
@@ -411,11 +411,14 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   place-items: center;
   width: 2.6rem;
   height: 2.6rem;
+  flex-shrink: 0;
+  overflow: hidden;
   border-radius: 0.9rem;
-  color: #ffffff;
-  background: linear-gradient(135deg, #5b7cfa 0%, #7c5cf0 55%, #22d3ee 100%);
-  box-shadow: 0 10px 26px rgb(91 124 250 / 0.38), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  background: #0b1220;
+  box-shadow: 0 10px 26px rgb(91 124 250 / 0.34), inset 0 1px 0 rgb(255 255 255 / 0.14);
 }
+.brand-mark img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .sidebar-brand { display: flex; align-items: center; gap: 0.75rem; padding: 0.25rem 0.25rem 0.75rem; }
 .sidebar-title { font-size: 1.02rem; font-weight: 900; letter-spacing: -0.02em; color: var(--text); line-height: 1.1; }
 .sidebar-subtitle { margin-top: 0.2rem; font-size: 0.68rem; color: var(--text-3); letter-spacing: 0.08em; text-transform: uppercase; }
@@ -470,7 +473,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   bottom: 1rem;
   z-index: 45;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.35rem;
   padding: 0.35rem;
   border-radius: 1.15rem;
@@ -484,10 +487,10 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
   border-radius: 0.8rem;
-  padding: 0.65rem 0.5rem;
-  font-size: 0.74rem;
+  padding: 0.65rem 0.35rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: var(--text-3);
   transition: color 180ms ease, background-color 180ms ease;
@@ -813,6 +816,174 @@ html[data-theme='light'] .modal-backdrop { background: rgb(15 23 42 / 0.44); }
 .detail-footer { display: flex; flex-direction: column-reverse; gap: 0.6rem; border-top: 1px solid var(--border); padding-top: 1rem; }
 @media (min-width: 640px) { .detail-footer { flex-direction: row; justify-content: flex-end; } }
 
+/* Storage */
+.storage-page { display: grid; gap: 1.25rem; }
+.storage-header > div:first-child { flex: 1 1 22rem; }
+.storage-header > div:last-child { flex-shrink: 0; }
+.storage-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 0.75rem; }
+.storage-toolbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; width: 100%; }
+@media (min-width: 640px) { .storage-toolbar-controls { width: auto; justify-content: flex-end; } }
+.storage-search { width: 100%; }
+@media (min-width: 640px) { .storage-search { width: 14rem; } }
+.storage-drive-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); align-items: start; gap: 1rem; }
+
+.storage-drive {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  overflow: hidden;
+  border-radius: 1.3rem;
+  border: 1px solid var(--border);
+  background: radial-gradient(120% 80% at 100% 0%, var(--tone-soft), transparent 58%), linear-gradient(160deg, var(--surface-solid), var(--surface-2));
+  padding: 1rem;
+  box-shadow: var(--shadow-soft);
+}
+.storage-drive::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: linear-gradient(90deg, var(--tone), transparent 85%);
+  opacity: 0.9;
+}
+.storage-drive-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.6rem; }
+.storage-drive-identity { display: flex; align-items: center; gap: 0.65rem; min-width: 0; }
+.storage-drive-icon {
+  display: grid;
+  place-items: center;
+  width: 2.4rem;
+  height: 2.4rem;
+  flex-shrink: 0;
+  border-radius: 0.8rem;
+  border: 1px solid var(--tone-border);
+  background: var(--tone-soft);
+  color: var(--tone-text);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+.storage-drive-name { margin: 0; font-size: 0.98rem; font-weight: 850; letter-spacing: -0.02em; line-height: 1.2; color: var(--text); overflow-wrap: anywhere; }
+.storage-drive-type { margin: 0.2rem 0 0; font-size: 0.64rem; letter-spacing: 0.02em; color: var(--text-3); }
+.storage-drive-actions { display: flex; flex-shrink: 0; gap: 0.3rem; }
+.storage-drive-actions .icon-btn-xs { opacity: 0.78; }
+.storage-drive-actions .icon-btn-xs:hover { opacity: 1; }
+
+.storage-usage { display: grid; gap: 0.55rem; }
+.storage-usage-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.storage-usage-main { display: flex; align-items: baseline; gap: 0.35rem; }
+.storage-usage-value { font-size: 1.7rem; font-weight: 900; letter-spacing: -0.05em; line-height: 1; color: var(--text); }
+.storage-usage-label { font-size: 0.68rem; font-weight: 600; color: var(--text-3); }
+.storage-bar { height: 0.55rem; }
+.storage-bar .progress-bar { background: linear-gradient(90deg, var(--accent), var(--cyan)); }
+.storage-bar-warn .progress-bar { background: linear-gradient(90deg, var(--amber), #fb923c); box-shadow: 0 0 18px rgb(251 146 60 / 0.3); }
+.storage-bar-danger .progress-bar { background: linear-gradient(90deg, var(--rose), #f43f5e); box-shadow: 0 0 18px rgb(251 113 133 / 0.35); }
+.storage-capacity-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.2rem 0.6rem; margin: 0; font-size: 0.64rem; line-height: 1.45; color: var(--text-3); }
+.storage-capacity-line strong { color: var(--text-2); font-weight: 750; }
+
+.storage-unconfigured {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  border-radius: 0.9rem;
+  border: 1px dashed var(--border-strong);
+  background: var(--surface-2);
+  padding: 0.7rem 0.75rem;
+}
+.storage-unconfigured-title { display: flex; align-items: center; gap: 0.35rem; margin: 0; font-size: 0.72rem; font-weight: 800; color: var(--text-2); }
+.storage-unconfigured-text { margin: 0.22rem 0 0; font-size: 0.64rem; line-height: 1.45; color: var(--text-3); }
+@media (max-width: 380px) { .storage-unconfigured { flex-direction: column; align-items: flex-start; } }
+
+.storage-status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.4rem; }
+.storage-status-tile { display: grid; gap: 0.22rem; min-width: 0; border-radius: 0.75rem; border: 1px solid var(--border); background: var(--surface-2); padding: 0.5rem; }
+.storage-status-tile-label { display: flex; align-items: center; gap: 0.3rem; overflow: hidden; font-size: 0.59rem; font-weight: 700; letter-spacing: 0.01em; color: var(--text-3); text-overflow: ellipsis; white-space: nowrap; }
+.storage-status-tile-value { overflow: hidden; font-size: 0.66rem; font-weight: 750; color: var(--text-2); text-overflow: ellipsis; white-space: nowrap; }
+.storage-status-dot { width: 0.4rem; height: 0.4rem; flex-shrink: 0; border-radius: 999px; background: var(--text-3); }
+.storage-status-tile-instalado { border-color: var(--emerald-border); background: var(--emerald-soft); }
+.storage-status-tile-instalado .storage-status-dot { background: var(--emerald); }
+.storage-status-tile-instalado .storage-status-tile-label { color: var(--emerald-text); }
+.storage-status-tile-descargando { border-color: var(--cyan-border); background: var(--cyan-soft); }
+.storage-status-tile-descargando .storage-status-dot { background: var(--cyan); }
+.storage-status-tile-descargando .storage-status-tile-label { color: var(--cyan-text); }
+.storage-status-tile-pendiente { border-color: var(--amber-border); background: var(--amber-soft); }
+.storage-status-tile-pendiente .storage-status-dot { background: var(--amber); }
+.storage-status-tile-pendiente .storage-status-tile-label { color: var(--amber-text); }
+
+.storage-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--amber-border);
+  background: var(--amber-soft);
+  padding: 0.55rem 0.65rem;
+  font-size: 0.68rem;
+  line-height: 1.5;
+  color: var(--amber-text);
+}
+.storage-note-danger { border-color: var(--rose-border); background: var(--rose-soft); color: var(--rose-text); }
+
+.storage-drive-games { display: flex; flex-direction: column; gap: 0.55rem; border-top: 1px solid var(--border); padding-top: 0.8rem; }
+.storage-games-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.storage-games-title-wrap { display: flex; align-items: center; gap: 0.45rem; }
+.storage-games-title { margin: 0; font-size: 0.8rem; font-weight: 800; letter-spacing: -0.01em; color: var(--text); }
+.storage-games-count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 0.35rem; border-radius: 999px; background: var(--surface-3); font-size: 0.62rem; font-weight: 750; color: var(--text-3); }
+.storage-games-head .btn-sm { padding: 0.38rem 0.58rem; font-size: 0.7rem; }
+.storage-game-list { display: grid; gap: 0.45rem; margin: 0; padding: 0; list-style: none; }
+.storage-game-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.8rem;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  padding: 0.5rem 0.55rem;
+  transition: border-color 180ms ease, background-color 180ms ease;
+}
+.storage-game-row:hover { border-color: var(--border-strong); background: var(--surface-hover); }
+.storage-game-dot { width: 0.42rem; height: 0.42rem; flex-shrink: 0; border-radius: 999px; background: var(--text-3); }
+.storage-game-dot-instalado { background: var(--emerald); }
+.storage-game-dot-descargando { background: var(--cyan); }
+.storage-game-dot-pendiente { background: var(--amber); }
+.storage-game-main { display: grid; gap: 0.28rem; flex: 1; min-width: 0; }
+.storage-game-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  font-size: 0.76rem;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.storage-game-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem; }
+.storage-game-meta .platform-pill { padding: 0.16rem 0.36rem; font-size: 0.56rem; }
+.storage-game-meta .badge { padding: 0.22rem 0.4rem; font-size: 0.58rem; }
+.storage-game-size { flex-shrink: 0; font-size: 0.7rem; font-weight: 800; white-space: nowrap; color: var(--text-2); }
+.storage-game-actions { display: flex; flex-shrink: 0; gap: 0.22rem; }
+.storage-game-actions .icon-btn-xs { width: 1.65rem; height: 1.65rem; border-radius: 0.5rem; }
+.storage-game-actions .icon-btn-xs svg { width: 12px; height: 12px; }
+.storage-status-instalado { color: var(--emerald-text); background: var(--emerald-soft); border-color: var(--emerald-border); }
+.storage-status-descargando { color: var(--cyan-text); background: var(--cyan-soft); border-color: var(--cyan-border); }
+.storage-status-pendiente { color: var(--amber-text); background: var(--amber-soft); border-color: var(--amber-border); }
+.storage-status-overflow { color: var(--rose-text); background: var(--rose-soft); border-color: var(--rose-border); }
+.storage-games-empty {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  border-radius: 0.85rem;
+  border: 1px dashed var(--border);
+  background: var(--surface-2);
+  padding: 0.7rem 0.75rem;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+.storage-games-empty p { margin: 0; }
+.storage-games-empty-icon { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; flex-shrink: 0; border-radius: 0.55rem; background: var(--surface-3); color: var(--text-3); }
+.storage-footnote { display: flex; align-items: center; justify-content: center; gap: 0.45rem; margin: 0; text-align: center; font-size: 0.68rem; color: var(--text-3); }
+
 /* Statistics */
 .stats-page { display: grid; gap: 1.25rem; }
 .stats-hero { position: relative; overflow: hidden; border-radius: 1.4rem; border: 1px solid var(--border); background: linear-gradient(135deg, var(--surface-solid), var(--surface-2)); padding: 1.35rem; box-shadow: var(--shadow-soft); }
@@ -872,6 +1043,9 @@ html[data-theme='light'] .modal-backdrop { background: rgb(15 23 42 / 0.44); }
 .login-feature-list { display: grid; gap: 0.65rem; margin: 0; padding: 0; list-style: none; }
 .login-feature { display: flex; align-items: center; gap: 0.55rem; font-size: 0.76rem; color: var(--text-2); }
 .login-feature-icon { display: grid; place-items: center; width: 1.65rem; height: 1.65rem; flex-shrink: 0; border-radius: 0.55rem; background: var(--accent-soft); color: var(--accent); }
+.login-logo { display: block; width: clamp(10.5rem, 23vw, 14.5rem); height: auto; margin: -0.35rem 0 0 -0.65rem; filter: drop-shadow(0 14px 26px rgb(0 0 0 / 0.22)); }
+html[data-theme='light'] .login-logo { filter: none; }
+.login-logo-caption { margin: -0.35rem 0 0 0.1rem; font-size: 0.62rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-3); }
 .login-form-wrap { display: flex; flex-direction: column; justify-content: center; padding: 1.5rem; background: var(--surface-solid); }
 @media (min-width: 640px) { .login-form-wrap { padding: 2.4rem; } }
 .login-form-title { margin: 0; font-size: 1.35rem; font-weight: 850; letter-spacing: -0.03em; color: var(--text); }
@@ -897,6 +1071,26 @@ html[data-theme='light'] .modal-backdrop { background: rgb(15 23 42 / 0.44); }
 .ai-shimmer { background: linear-gradient(90deg, rgb(148 163 184 / 0.12) 25%, rgb(148 163 184 / 0.28) 50%, rgb(148 163 184 / 0.12) 75%); background-size: 200% 100%; animation: ai-shimmer 1.4s ease-in-out infinite; }
 .ai-orb { animation: ai-orb-pulse 1.6s ease-in-out infinite; }
 .ai-cursor::after { content: '▍'; margin-left: 1px; animation: ai-blink 0.9s step-end infinite; color: var(--accent); }
+
+/* Rendimiento: evitar backdrop-filter en tarjetas grandes que se repiten al hacer scroll.
+   En fondos degradados el blur apenas aporta diferencia visual pero penaliza bastante el repintado. */
+.metric-card,
+.game-card,
+.game-rating,
+.game-progress-chip,
+.badge-on-media,
+.filter-panel,
+.table-shell,
+.empty-state,
+.stats-card,
+.stat-tile,
+.storage-drive {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.storage-page .metric-card {
+  background: radial-gradient(120% 120% at 100% 0%, var(--tone-soft), transparent 65%), var(--surface-solid);
+}
 
 /* Keyframes */
 @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }

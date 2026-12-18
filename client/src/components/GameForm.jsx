@@ -201,7 +201,7 @@ const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiS
                     <div className="game-cover-preview">
                         {previewSrc ? (
                             <img
-                                src={imageError ? '/GameTracker.ico' : previewSrc}
+                                src={imageError ? '/android-chrome-192x192.png' : previewSrc}
                                 alt="Previsualización de la portada"
                                 onError={() => setImageError(true)}
                             />

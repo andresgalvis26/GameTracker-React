@@ -8,7 +8,7 @@ const GameDetails = ({ game, onEdit, onClose }) => {
     const targetYear = getGameTargetYear(game);
     const progress = getGameProgress(game);
     const status = getStatusMeta(game.status);
-    const cover = game.imageUrl || '/GameTracker.ico';
+    const cover = game.imageUrl || '/android-chrome-192x192.png';
 
     return (
         <div className="game-detail">
@@ -16,7 +16,7 @@ const GameDetails = ({ game, onEdit, onClose }) => {
                 {game.imageUrl && <img src={game.imageUrl} alt="" aria-hidden="true" className="detail-backdrop" onError={(event) => { event.currentTarget.style.display = 'none'; }} />}
                 <div className="detail-hero-inner">
                     <div className="detail-cover">
-                        <img src={cover} alt={`Portada de ${game.title}`} onError={(event) => { event.currentTarget.src = '/GameTracker.ico'; }} />
+                        <img src={cover} alt={`Portada de ${game.title}`} onError={(event) => { event.currentTarget.src = '/android-chrome-192x192.png'; }} />
                     </div>
                     <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">

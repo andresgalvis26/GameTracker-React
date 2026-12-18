@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import { authApi } from '../services/api';
 import Icon from './Icon';
 
-const Login = ({ onLogin }) => {
+const Login = ({ onLogin, theme = 'dark' }) => {
     const [credentials, setCredentials] = useState({ email: '', password: '' });
     const [isLoading, setIsLoading] = useState(false);
     const [error, setError] = useState('');
@@ -33,15 +33,19 @@ const Login = ({ onLogin }) => {
     return (
         <main className="login-shell">
             <div className="login-layout animate-fade-up">
-                <section className="login-story" aria-label="Presentación de Game Tracker">
+                <section className="login-story" aria-label="Presentación de GameTracker">
                     <div className="login-story-content">
                         <div>
-                            <div className="flex items-center gap-3">
-                                <div className="brand-mark"><Icon name="gamepad" size={22} /></div>
-                                <div>
-                                    <p className="text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">Game Tracker</p>
-                                    <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-[color:var(--text-3)]">Collection OS</p>
-                                </div>
+                            <div>
+                                <img
+                                    src={theme === 'light' ? '/brand/logo-light.png' : '/brand/logo-dark.png'}
+                                    alt="GameTracker"
+                                    className="login-logo"
+                                    width="712"
+                                    height="720"
+                                    decoding="async"
+                                />
+                                <p className="login-logo-caption">Colección, progreso y estadísticas</p>
                             </div>
                             <p className="eyebrow mt-8"><span className="eyebrow-dot" /> Tu biblioteca personal</p>
                             <h1 className="login-title">Cada partida.<br /><span className="text-gradient">Una historia.</span></h1>
@@ -101,13 +105,16 @@ const Login = ({ onLogin }) => {
                         </button>
                     </form>
 
-                    <p className="mt-8 text-center text-[0.68rem] text-[color:var(--text-3)]">© {new Date().getFullYear()} Game Tracker. Hecho con cariño para gamers.</p>
+                    <p className="mt-8 text-center text-[0.68rem] text-[color:var(--text-3)]">© {new Date().getFullYear()} GameTracker. Hecho con cariño para gamers.</p>
                 </section>
             </div>
         </main>
     );
 };
 
-Login.propTypes = { onLogin: PropTypes.func.isRequired };
+Login.propTypes = {
+    onLogin: PropTypes.func.isRequired,
+    theme: PropTypes.oneOf(['dark', 'light'])
+};
 
 export default Login;

@@ -103,7 +103,7 @@ const Modal = ({ isOpen, onClose, title, children, showFooter = true, size = 'de
             >
                 <header className="modal-header">
                     <div className="min-w-0">
-                        <p className="modal-kicker">Game Tracker</p>
+                        <p className="modal-kicker">GameTracker</p>
                         <h2 id={titleId} className="modal-title">{title}</h2>
                     </div>
                     <button type="button" onClick={onClose} className="icon-btn shrink-0" aria-label="Cerrar modal">

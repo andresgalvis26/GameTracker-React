@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# ============================================================
+#  GameTracker - Inicia la aplicación en Linux/macOS
+#  Uso: ./gametracker [argumentos extra para Vite]
+#  Ej.: gametracker --port 5190
+# ============================================================
+set -euo pipefail
+
+# Resolver enlaces simbólicos para que funcione también como ~/.local/bin/gametracker
+SOURCE="${BASH_SOURCE[0]}"
+while [[ -L "$SOURCE" ]]; do
+    DIR="$(cd -P -- "$(dirname -- "$SOURCE")" && pwd)"
+    SOURCE="$(readlink -- "$SOURCE")"
+    [[ "$SOURCE" != /* ]] && SOURCE="$DIR/$SOURCE"
+done
+SCRIPT_DIR="$(cd -P -- "$(dirname -- "$SOURCE")" && pwd)"
+CLIENT_DIR="$SCRIPT_DIR/client"
+
+if ! command -v npm >/dev/null 2>&1; then
+    echo "[ERROR] No se encontró npm. Instala Node.js (v18+)." >&2
+    exit 1
+fi
+
+if [[ ! -f "$CLIENT_DIR/package.json" ]]; then
+    echo "[ERROR] No se encontró $CLIENT_DIR/package.json" >&2
+    exit 1
+fi
+
+cd "$CLIENT_DIR"
+
+if [[ ! -d node_modules ]]; then
+    echo "[INFO] No se encontró node_modules. Instalando dependencias..."
+    npm install
+fi
+
+echo "[INFO] Iniciando Game Tracker en $CLIENT_DIR ..."
+
+if [[ $# -gt 0 ]]; then
+    exec npm run dev -- "$@"
+elif [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]]; then
+    # Con entorno gráfico, Vite abre el navegador automáticamente.
+    exec npm run dev -- --open
+else
+    exec npm run dev
+fi

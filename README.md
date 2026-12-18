@@ -1,4 +1,4 @@
-# 🎮 Game Tracker
+# 🎮 GameTracker
 
 > **Tu colección personal de videojuegos**
 > Una aplicación web moderna para gestionar, organizar y hacer seguimiento de tu biblioteca de videojuegos.
@@ -84,6 +84,14 @@
 - Etiquetas de Deseado, Online, Platino y Rejugable, además de progreso y rating sobre la portada
 - Foco visible para navegación por teclado y soporte de `prefers-reduced-motion`
 
+### 💽 Almacenamiento (PlayStation)
+- Discos separados por defecto: **SSD interno PS5**, **SSD NVMe externo** y **HDD externo PS4** (y puedes añadir más)
+- **Capacidad total**, **espacio reservado** y capacidad útil configurables por el usuario
+- Juegos registrados por disco con título, plataforma, tamaño en GB y estado (**Instalado**, **Descargando** o **Pendiente**)
+- Barra de ocupación, espacio libre, desglose por estado y avisos si se supera la capacidad
+- El HDD externo solo admite juegos PS4; el SSD interno y el NVMe admiten PS5 y PS4
+- Búsqueda y filtro por estado; datos persistidos por usuario en la API (importación automática de los datos locales de la v1)
+
 ### 🎲 Extras
 - **Sorpresa**: elige un juego al azar del backlog/jugando
 - **Meta anual** de juegos completados (visible en la barra superior, editable)
@@ -114,7 +122,7 @@
 ```
 GameTracker-React/
 ├── client/
-│   ├── public/                     # Íconos, manifest y favicon
+│   ├── public/                     # Íconos, manifest, favicon y logos (brand/)
 │   ├── src/
 │   │   ├── components/
 │   │   │   ├── AiSettings.jsx      # Configuración de proveedor IA y modelos
@@ -128,18 +136,25 @@ GameTracker-React/
 │   │   │   ├── Modal.jsx           # Modal genérico y accesible
 │   │   │   ├── Navbar.jsx          # Barra superior + meta anual
 │   │   │   ├── RandomGameModal.jsx # Selector aleatorio "Sorpresa"
+│   │   │   ├── Storage.jsx         # Vista de almacenamiento + modales
+│   │   │   ├── StorageDriveCard.jsx # Tarjeta de disco y sus juegos
+│   │   │   ├── StorageDriveForm.jsx # Formulario crear/editar disco
+│   │   │   ├── StorageGameForm.jsx  # Formulario crear/editar juego instalado
 │   │   │   └── Statistics.jsx      # Panel de estadísticas (Recharts)
 │   │   ├── constants/
 │   │   │   ├── aiOptions.js        # Presets de proveedores IA
 │   │   │   ├── coverOptions.js     # Etiquetas de portadas
 │   │   │   ├── gameOptions.js      # Estados, plataformas, géneros, helpers
-│   │   │   └── gameOptions.test.js
+│   │   │   ├── gameOptions.test.js
+│   │   │   ├── storageOptions.js   # Discos, estados, cálculos y validaciones
+│   │   │   └── storageOptions.test.js
 │   │   ├── hooks/
 │   │   │   ├── useAiSettings.js    # Persistencia de la config de IA
 │   │   │   ├── useCovers.js        # Biblioteca de portadas (R2)
 │   │   │   ├── useGameFilters.js   # Filtros, orden y paginación
 │   │   │   ├── useGameFilters.test.js
 │   │   │   ├── useGames.js         # CRUD contra la API
+│   │   │   ├── useStorage.js       # Almacenamiento contra la API + importación local
 │   │   │   ├── useTheme.js         # Tema claro/oscuro
 │   │   │   └── useYearGoal.js      # Meta anual
 │   │   ├── services/
@@ -161,6 +176,7 @@ GameTracker-React/
 │   └── vite.config.js
 ├── dev.cmd                         # Arranque rápido (Windows CMD)
 ├── dev.ps1                         # Arranque rápido (PowerShell)
+├── gametracker                     # Arranque rápido (Linux/macOS)
 └── README.md
 ```
 
@@ -218,6 +234,20 @@ dev.cmd        # Símbolo del sistema
 .\dev.ps1      # PowerShell
 ```
 
+En Linux/macOS puedes usar el lanzador de la raíz, que instala dependencias si faltan, levanta Vite y abre el navegador si hay entorno gráfico:
+
+```bash
+./gametracker
+```
+
+Para dejar el comando disponible desde cualquier carpeta (Ubuntu/Linux):
+
+```bash
+chmod +x gametracker
+ln -sf "$PWD/gametracker" ~/.local/bin/gametracker
+gametracker
+```
+
 ---
 
 ## 🛠️ Scripts útiles
@@ -253,6 +283,21 @@ Endpoints consumidos por el frontend:
 | `GET` | `/games/covers` | Listar portadas disponibles (R2) |
 | `POST` | `/games/:id/image` | Subir imagen de portada (multipart) |
 | `DELETE` | `/games/:id/image` | Eliminar imagen de portada |
+
+### 💽 Almacenamiento (requiere JWT)
+| Método | Endpoint | Descripción |
+|--------|----------|-------------|
+| `GET` | `/storage` | Obtener discos y juegos del usuario (`{ drives, games }`) |
+| `GET` | `/storage/drives` | Listar discos |
+| `POST` | `/storage/drives` | Crear disco |
+| `PUT` | `/storage/drives/:id` | Actualizar disco |
+| `DELETE` | `/storage/drives/:id` | Eliminar disco (elimina sus juegos en cascada) |
+| `POST` | `/storage/drives/defaults` | Crear los tres discos PS por defecto si aún no hay discos |
+| `GET` | `/storage/games` | Listar juegos registrados (filtro opcional `?driveId=`) |
+| `POST` | `/storage/games` | Añadir juego a un disco |
+| `PUT` | `/storage/games/:id` | Actualizar juego |
+| `DELETE` | `/storage/games/:id` | Eliminar juego |
+| `POST` | `/storage/import` | Importar una vez los datos locales de la v1 si la cuenta no tiene discos |
 
 ### Ejemplo de cuerpo (POST/PUT)
 ```json
@@ -353,6 +398,7 @@ npm run test
 - Algunos proveedores de IA pueden **bloquear CORS** desde el navegador.
 - Los campos `wishlist`, `genres`, `hoursPlayed` y `progress` son **opcionales**: si tu API no los soporta, se ignorarán.
 - Las portadas de la biblioteca se sirven desde **Cloudflare R2** a través de la API.
+- El submódulo de **Almacenamiento** guarda discos y juegos en la API (PostgreSQL) por usuario. Si existen datos de la v1 en `localStorage`, se importan automáticamente la primera vez. No se lee nada directamente de la consola PS5.
 
 ---
 

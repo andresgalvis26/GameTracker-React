@@ -26,6 +26,19 @@ export const gamesApi = {
     removeImage: (id) => api.delete(`/games/${id}/image`)
 };
 
+export const storageApi = {
+    overview: () => api.get('/storage'),
+    drives: () => api.get('/storage/drives'),
+    createDrive: (drive) => api.post('/storage/drives', drive),
+    updateDrive: (id, drive) => api.put(`/storage/drives/${id}`, drive),
+    removeDrive: (id) => api.delete(`/storage/drives/${id}`),
+    createDefaultDrives: () => api.post('/storage/drives/defaults'),
+    createGame: (game) => api.post('/storage/games', game),
+    updateGame: (id, game) => api.put(`/storage/games/${id}`, game),
+    removeGame: (id) => api.delete(`/storage/games/${id}`),
+    importLocal: (data) => api.post('/storage/import', data)
+};
+
 export const authApi = {
     login: (credentials) => api.post('/auth/login', credentials)
 };

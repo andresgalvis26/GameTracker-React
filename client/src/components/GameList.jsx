@@ -28,7 +28,7 @@ const GameList = ({ games, onClick, onEdit, onDelete }) => (
                             <td>
                                 <div className="table-game">
                                     <div className="table-cover">
-                                        <img src={game.imageUrl || '/GameTracker.ico'} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.src = '/GameTracker.ico'; }} />
+                                        <img src={game.imageUrl || '/android-chrome-192x192.png'} alt="" loading="lazy" decoding="async" onError={(event) => { event.currentTarget.src = '/android-chrome-192x192.png'; }} />
                                     </div>
                                     <div className="min-w-0">
                                         <button type="button" className="table-title-btn" onClick={() => onClick(game)}>{game.title}</button>
