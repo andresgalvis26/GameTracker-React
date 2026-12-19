@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PropTypes from 'prop-types';
+import { APP_VERSION } from '../constants/appMeta';
 import { authApi } from '../services/api';
 import Icon from './Icon';
 
@@ -105,7 +106,10 @@ const Login = ({ onLogin, theme = 'dark' }) => {
                         </button>
                     </form>
 
-                    <p className="mt-8 text-center text-[0.68rem] text-[color:var(--text-3)]">© {new Date().getFullYear()} GameTracker. Hecho con cariño para gamers.</p>
+                    <p className="mt-8 text-center text-[0.68rem] text-[color:var(--text-3)]">
+                        © {new Date().getFullYear()} GameTracker <span aria-hidden="true">·</span> <span className="app-version-badge">v{APP_VERSION}</span>
+                        <span className="mt-1 block">Hecho con cariño para gamers.</span>
+                    </p>
                 </section>
             </div>
         </main>

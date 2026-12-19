@@ -1,0 +1,341 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3120" height="2260" viewBox="0 0 3120 2260" font-family="Inter, Arial, Helvetica, sans-serif">
+<defs>
+<marker id="a-slate" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker>
+<marker id="a-blue" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2563eb"/></marker>
+<marker id="a-green" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#059669"/></marker>
+<marker id="a-purple" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#7c3aed"/></marker>
+<marker id="a-pink" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#db2777"/></marker>
+<marker id="a-orange" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ea580c"/></marker>
+</defs>
+<rect x="0" y="0" width="3120" height="2260" fill="#f8fafc"/>
+<text x="68" y="64.68" fill="#0f172a" font-size="38" xml:space="preserve">GameTracker · Arquitectura y flujo completo</text>
+<text x="70" y="105.33" fill="#475569" font-size="15.5" xml:space="preserve">React 19 + Vite (cliente)  →  API ASP.NET Core 10 · FelipeOS.API  →  PostgreSQL (Neon)  ·  Cloudflare R2  ·  Proveedor de IA</text>
+<rect x="70" y="126" width="18" height="18" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+<text x="96" y="135.89" fill="#475569" font-size="11.5" xml:space="preserve">Frontend / UI</text>
+<rect x="275" y="126" width="18" height="18" rx="14" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+<text x="301" y="135.89" fill="#475569" font-size="11.5" xml:space="preserve">Hooks y servicios cliente</text>
+<rect x="525" y="126" width="18" height="18" rx="14" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+<text x="551" y="135.89" fill="#475569" font-size="11.5" xml:space="preserve">API / Backend</text>
+<rect x="730" y="126" width="18" height="18" rx="14" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+<text x="756" y="135.89" fill="#475569" font-size="11.5" xml:space="preserve">Tablas / datos</text>
+<rect x="935" y="126" width="18" height="18" rx="14" fill="#fff1f7" stroke="#db2777" stroke-width="2"/>
+<text x="961" y="135.89" fill="#475569" font-size="11.5" xml:space="preserve">Servicio externo</text>
+<line x1="1120" y1="136" x2="1180" y2="136" stroke="#64748b" stroke-width="2" stroke-linecap="round" marker-end="url(#a-slate)"/>
+<text x="1190" y="134.89" fill="#64748b" font-size="11.5" xml:space="preserve">flujo / llamada</text>
+<rect x="50" y="170" width="620" height="1600" rx="14" fill="#eff6ff" stroke="#60a5fa" stroke-width="2.2"/>
+<text x="72" y="202.20" fill="#1d4ed8" font-size="20" xml:space="preserve">1 · FRONTEND · React 19 + Vite (client/)</text>
+<rect x="700" y="170" width="650" height="1600" rx="14" fill="#ecfdf5" stroke="#34d399" stroke-width="2.2"/>
+<text x="722" y="202.20" fill="#047857" font-size="20" xml:space="preserve">2 · HOOKS, ESTADO Y SERVICIOS DEL CLIENTE</text>
+<rect x="1380" y="170" width="860" height="1600" rx="14" fill="#f5f3ff" stroke="#a78bfa" stroke-width="2.2"/>
+<text x="1402" y="202.20" fill="#6d28d9" font-size="20" xml:space="preserve">3 · BACKEND · ASP.NET Core 10 + EF Core (FelipeOS.API)</text>
+<rect x="2270" y="170" width="800" height="1600" rx="14" fill="#fff7ed" stroke="#fb923c" stroke-width="2.2"/>
+<text x="2292" y="202.20" fill="#c2410c" font-size="20" xml:space="preserve">4 · DATOS · PostgreSQL (Neon) + R2</text>
+<rect x="75" y="240" width="235" height="145" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="263.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Login.jsx</text>
+<text x="88" y="284.32" fill="#475569" font-size="12.1" xml:space="preserve">• Email + contraseña</text>
+<text x="88" y="301.01" fill="#475569" font-size="12.1" xml:space="preserve">• authApi.login(credentials)</text>
+<text x="88" y="317.71" fill="#475569" font-size="12.1" xml:space="preserve">• POST /api/auth/login</text>
+<text x="88" y="334.41" fill="#475569" font-size="12.1" xml:space="preserve">• Guarda el JWT en authToken</text>
+<text x="88" y="351.11" fill="#475569" font-size="12.1" xml:space="preserve">• Muestra errores de acceso</text>
+<rect x="345" y="240" width="300" height="180" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="358" y="263.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">App.jsx · orquestador</text>
+<text x="358" y="283.97" fill="#475569" font-size="11.7" xml:space="preserve">• isAuthenticated ← authToken local</text>
+<text x="358" y="300.12" fill="#475569" font-size="11.7" xml:space="preserve">• view: collection|statistics|storage</text>
+<text x="358" y="316.26" fill="#475569" font-size="11.7" xml:space="preserve">• Modales: GameForm, GameDetails,</text>
+<text x="358" y="332.41" fill="#475569" font-size="11.7" xml:space="preserve">  AiSettings, RandomGameModal</text>
+<text x="358" y="348.56" fill="#475569" font-size="11.7" xml:space="preserve">• Hooks: useGames, useCovers, useTheme,</text>
+<text x="358" y="364.70" fill="#475569" font-size="11.7" xml:space="preserve">  useYearGoal, useAiSettings</text>
+<text x="358" y="380.85" fill="#475569" font-size="11.7" xml:space="preserve">• Atajos: / buscar · n nuevo (colección)</text>
+<text x="358" y="396.99" fill="#475569" font-size="11.7" xml:space="preserve">• Logout: borra authToken</text>
+<rect x="75" y="430" width="570" height="120" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="453.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Navbar.jsx · sidebar + cabecera móvil</text>
+<text x="88" y="474.32" fill="#475569" font-size="12.1" xml:space="preserve">• Vistas: Colección · Estadísticas · Almacenamiento (estado en App)</text>
+<text x="88" y="491.01" fill="#475569" font-size="12.1" xml:space="preserve">• Progreso jugable + meta anual (useYearGoal)</text>
+<text x="88" y="507.71" fill="#475569" font-size="12.1" xml:space="preserve">• Tema (useTheme) · Config IA · Salir · marca GameTracker</text>
+<rect x="75" y="575" width="570" height="275" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="598.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Vista 1 · Mi colección</text>
+<text x="88" y="619.32" fill="#475569" font-size="12.1" xml:space="preserve">• DashboardSummary: métricas y juego activo</text>
+<text x="88" y="636.01" fill="#475569" font-size="12.1" xml:space="preserve">• GameFilters + hooks/useGameFilters: búsqueda sin tildes, filtros,</text>
+<text x="88" y="652.71" fill="#475569" font-size="12.1" xml:space="preserve">  orden y paginación (12 por página)</text>
+<text x="88" y="669.41" fill="#475569" font-size="12.1" xml:space="preserve">• GameCard/GameList: portada, estado, rating, progreso y chips</text>
+<text x="88" y="686.11" fill="#475569" font-size="12.1" xml:space="preserve">• GameForm (modal): crear/editar juego, portada URL/R2/archivo, IA</text>
+<text x="88" y="702.81" fill="#475569" font-size="12.1" xml:space="preserve">• GameDetails · RandomGameModal · DataTools (JSON/CSV)</text>
+<text x="88" y="719.50" fill="#475569" font-size="12.1" xml:space="preserve">• Fuente de datos: games de useGames; filtros calculados en cliente</text>
+<rect x="75" y="875" width="275" height="150" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="898.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Vista 2 · Estadísticas</text>
+<text x="88" y="919.32" fill="#475569" font-size="12.1" xml:space="preserve">• Statistics.jsx (lazy) + Recharts</text>
+<text x="88" y="936.01" fill="#475569" font-size="12.1" xml:space="preserve">• Recibe games desde App</text>
+<text x="88" y="952.71" fill="#475569" font-size="12.1" xml:space="preserve">• KPIs, distribución y actividad</text>
+<text x="88" y="969.41" fill="#475569" font-size="12.1" xml:space="preserve">• Sin endpoint propio</text>
+<rect x="370" y="875" width="275" height="150" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="383" y="898.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Base UI / modales</text>
+<text x="383" y="919.32" fill="#475569" font-size="12.1" xml:space="preserve">• Modal accesible: portal + foco</text>
+<text x="383" y="936.01" fill="#475569" font-size="12.1" xml:space="preserve">• AiSettings: IA, modelo y API key</text>
+<text x="383" y="952.71" fill="#475569" font-size="12.1" xml:space="preserve">• SweetAlert2: alertas y diálogos</text>
+<text x="383" y="969.41" fill="#475569" font-size="12.1" xml:space="preserve">• Icon · FormSelect · EmptyState</text>
+<rect x="75" y="1050" width="570" height="270" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="1073.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Vista 3 · Almacenamiento (lazy)</text>
+<text x="88" y="1094.32" fill="#475569" font-size="12.1" xml:space="preserve">• Storage.jsx: discos + juegos + búsqueda/filtro por estado</text>
+<text x="88" y="1111.01" fill="#475569" font-size="12.1" xml:space="preserve">• StorageDriveCard: capacidad, reservado, útil, ocupado, libre y %</text>
+<text x="88" y="1127.71" fill="#475569" font-size="12.1" xml:space="preserve">• StorageDriveForm / StorageGameForm: CRUD de discos y juegos</text>
+<text x="88" y="1144.41" fill="#475569" font-size="12.1" xml:space="preserve">• constants/storageOptions.js: validaciones, cálculos y estados</text>
+<text x="88" y="1161.11" fill="#475569" font-size="12.1" xml:space="preserve">  (Instalado / Descargando / Pendiente; HDD externo solo PS4)</text>
+<text x="88" y="1177.81" fill="#475569" font-size="12.1" xml:space="preserve">• useStorage: carga API, CRUD, semilla de discos por defecto e import local</text>
+<text x="88" y="1194.50" fill="#475569" font-size="12.1" xml:space="preserve">• Estados de carga/error/vacío · modales con isSaving</text>
+<rect x="75" y="1345" width="570" height="145" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="1368.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Diseño, assets y build</text>
+<text x="88" y="1389.32" fill="#475569" font-size="12.1" xml:space="preserve">• index.css: tokens, temas claro/oscuro, responsive y rendimiento</text>
+<text x="88" y="1406.01" fill="#475569" font-size="12.1" xml:space="preserve">• public/brand: logo-light / logo-dark · íconos PWA, maskable y favicon</text>
+<text x="88" y="1422.71" fill="#475569" font-size="12.1" xml:space="preserve">• Vite: build y chunks lazy (Statistics, Storage) · Vitest 41 tests</text>
+<text x="88" y="1439.41" fill="#475569" font-size="12.1" xml:space="preserve">• ESLint · README · manifest PWA (GameTracker)</text>
+<rect x="75" y="1560" width="570" height="190" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="88" y="1583.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Operación local / build</text>
+<text x="88" y="1604.32" fill="#475569" font-size="12.1" xml:space="preserve">• npm run dev · build · preview · test · lint (en client/)</text>
+<text x="88" y="1621.01" fill="#475569" font-size="12.1" xml:space="preserve">• ./gametracker (Linux/macOS): instala deps si faltan, inicia Vite</text>
+<text x="88" y="1637.71" fill="#475569" font-size="12.1" xml:space="preserve">  y abre el navegador si hay entorno gráfico</text>
+<text x="88" y="1654.41" fill="#475569" font-size="12.1" xml:space="preserve">• dev.cmd / dev.ps1: lanzadores para Windows</text>
+<text x="88" y="1671.11" fill="#475569" font-size="12.1" xml:space="preserve">• client/.env: VITE_API_URL=https://localhost:7213/api</text>
+<text x="88" y="1687.81" fill="#475569" font-size="12.1" xml:space="preserve">• Backend (FelipeOS.API) se levanta aparte con dotnet run</text>
+<rect x="725" y="240" width="600" height="145" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="738" y="263.33" fill="#065f46" font-size="15.5" xml:space="preserve">services/api.js · Axios</text>
+<text x="738" y="284.32" fill="#475569" font-size="12.1" xml:space="preserve">• baseURL = VITE_API_URL (https://localhost:7213/api)</text>
+<text x="738" y="301.01" fill="#475569" font-size="12.1" xml:space="preserve">• Interceptor request: Authorization: Bearer &lt;authToken&gt;</text>
+<text x="738" y="317.71" fill="#475569" font-size="12.1" xml:space="preserve">• authApi / gamesApi / storageApi · errores con apiErrorText()</text>
+<text x="738" y="334.41" fill="#475569" font-size="12.1" xml:space="preserve">• JSON para datos y multipart/form-data para subir portadas</text>
+<rect x="725" y="575" width="290" height="150" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="738" y="598.33" fill="#065f46" font-size="15.5" xml:space="preserve">hooks/useGames.js</text>
+<text x="738" y="618.63" fill="#475569" font-size="11.3" xml:space="preserve">• list / create / update / remove</text>
+<text x="738" y="634.22" fill="#475569" font-size="11.3" xml:space="preserve">• uploadImage (portada)</text>
+<text x="738" y="649.82" fill="#475569" font-size="11.3" xml:space="preserve">• Estado: games, isLoading,</text>
+<text x="738" y="665.41" fill="#475569" font-size="11.3" xml:space="preserve">  isSaving, error</text>
+<text x="738" y="681.00" fill="#475569" font-size="11.3" xml:space="preserve">• Se activa si hay authToken</text>
+<text x="738" y="696.60" fill="#475569" font-size="11.3" xml:space="preserve">• Alimenta colección, stats y extras</text>
+<rect x="1035" y="575" width="290" height="145" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048" y="598.33" fill="#065f46" font-size="15.5" xml:space="preserve">hooks/useGameFilters.js</text>
+<text x="1048" y="618.97" fill="#475569" font-size="11.7" xml:space="preserve">• Filtra y ordena games en cliente</text>
+<text x="1048" y="635.12" fill="#475569" font-size="11.7" xml:space="preserve">• Búsqueda, chips, orden y paginación</text>
+<text x="1048" y="651.26" fill="#475569" font-size="11.7" xml:space="preserve">• utils/search.js normaliza sin tildes</text>
+<text x="1048" y="667.41" fill="#475569" font-size="11.7" xml:space="preserve">• No hace llamadas a la API</text>
+<rect x="725" y="740" width="290" height="110" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="738" y="763.33" fill="#065f46" font-size="15.5" xml:space="preserve">hooks/useCovers.js</text>
+<text x="738" y="783.97" fill="#475569" font-size="11.7" xml:space="preserve">• GET /games/covers al abrir GameForm</text>
+<text x="738" y="800.12" fill="#475569" font-size="11.7" xml:space="preserve">• Recibe URLs prefirmadas de R2 (12 h)</text>
+<text x="738" y="816.26" fill="#475569" font-size="11.7" xml:space="preserve">• Lista portadas de la biblioteca R2</text>
+<rect x="1035" y="740" width="290" height="110" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="1048" y="763.33" fill="#065f46" font-size="15.5" xml:space="preserve">hooks de preferencias</text>
+<text x="1048" y="783.97" fill="#475569" font-size="11.7" xml:space="preserve">• useTheme · useYearGoal</text>
+<text x="1048" y="800.12" fill="#475569" font-size="11.7" xml:space="preserve">• useAiSettings</text>
+<text x="1048" y="816.26" fill="#475569" font-size="11.7" xml:space="preserve">• Persisten en localStorage</text>
+<rect x="725" y="875" width="290" height="150" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="738" y="898.33" fill="#065f46" font-size="15.5" xml:space="preserve">services/aiService.js</text>
+<text x="738" y="918.97" fill="#475569" font-size="11.7" xml:space="preserve">• fetch directo al proveedor IA</text>
+<text x="738" y="935.12" fill="#475569" font-size="11.7" xml:space="preserve">• Generar descripción / sugerir título</text>
+<text x="738" y="951.26" fill="#475569" font-size="11.7" xml:space="preserve">• API key/modelo solo en navegador</text>
+<text x="738" y="967.41" fill="#475569" font-size="11.7" xml:space="preserve">• Detecta razonamiento y sanea texto</text>
+<rect x="1035" y="875" width="290" height="150" rx="14" fill="#fff1f7" stroke="#db2777" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="1048" y="898.33" fill="#9d174d" font-size="15.5" xml:space="preserve">Proveedor de IA · externo</text>
+<text x="1048" y="918.46" fill="#475569" font-size="11.1" xml:space="preserve">• API tipo OpenAI: /chat/completions</text>
+<text x="1048" y="933.77" fill="#475569" font-size="11.1" xml:space="preserve">• OpenAI, OpenRouter, DeepSeek, Groq,</text>
+<text x="1048" y="949.09" fill="#475569" font-size="11.1" xml:space="preserve">  Mistral, Ollama, LM Studio, etc.</text>
+<text x="1048" y="964.41" fill="#475569" font-size="11.1" xml:space="preserve">• Puede requerir CORS permitido</text>
+<rect x="725" y="1050" width="600" height="270" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="738" y="1073.33" fill="#065f46" font-size="15.5" xml:space="preserve">hooks/useStorage.js</text>
+<text x="738" y="1094.32" fill="#475569" font-size="12.1" xml:space="preserve">• storageApi: GET /storage → { drives, games }</text>
+<text x="738" y="1111.01" fill="#475569" font-size="12.1" xml:space="preserve">• add / update / deleteDrive y add / update / deleteGame → API</text>
+<text x="738" y="1127.71" fill="#475569" font-size="12.1" xml:space="preserve">• seedDefaultDrives → POST /storage/drives/defaults</text>
+<text x="738" y="1144.41" fill="#475569" font-size="12.1" xml:space="preserve">• Al montar: si existe gameTracker.storage.v1 válido → POST /storage/import</text>
+<text x="738" y="1161.11" fill="#475569" font-size="12.1" xml:space="preserve">  (migración única; al completarse elimina la copia local)</text>
+<text x="738" y="1177.81" fill="#475569" font-size="12.1" xml:space="preserve">• Maneja isLoading, isSaving, error y reload</text>
+<text x="738" y="1194.50" fill="#475569" font-size="12.1" xml:space="preserve">• Conserva IDs numéricos de PostgreSQL para discos y juegos</text>
+<rect x="725" y="1345" width="600" height="150" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="738" y="1368.33" fill="#065f46" font-size="15.5" xml:space="preserve">utils/ y constants/ (cliente)</text>
+<text x="738" y="1389.32" fill="#475569" font-size="12.1" xml:space="preserve">• search.js · dataExport.js (JSON/CSV) · gameUi.js · apiErrors.js</text>
+<text x="738" y="1406.01" fill="#475569" font-size="12.1" xml:space="preserve">• gameOptions.js: plataformas, estados, géneros y filtros</text>
+<text x="738" y="1422.71" fill="#475569" font-size="12.1" xml:space="preserve">• storageOptions.js: tipos de disco, estados, validaciones y resumen de espacio</text>
+<text x="738" y="1439.41" fill="#475569" font-size="12.1" xml:space="preserve">• aiOptions.js (presets de IA) · coverOptions.js (etiquetas de portadas)</text>
+<rect x="725" y="1560" width="600" height="190" rx="14" fill="#f0fdf4" stroke="#059669" stroke-width="2"/>
+<text x="738" y="1583.33" fill="#065f46" font-size="15.5" xml:space="preserve">localStorage del navegador</text>
+<text x="738" y="1604.32" fill="#475569" font-size="12.1" xml:space="preserve">• authToken (JWT) · theme · yearGoal · configuración de IA</text>
+<text x="738" y="1621.01" fill="#475569" font-size="12.1" xml:space="preserve">• gameTracker.storage.v1: solo copia legacy de la v1 de Almacenamiento</text>
+<text x="738" y="1637.71" fill="#475569" font-size="12.1" xml:space="preserve">  → se importa a la API la primera vez y se elimina</text>
+<text x="738" y="1654.41" fill="#475569" font-size="12.1" xml:space="preserve">• api.js lee authToken para cada request</text>
+<text x="738" y="1671.11" fill="#475569" font-size="12.1" xml:space="preserve">• App/Login escriben y borran authToken</text>
+<rect x="1405" y="240" width="810" height="125" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1418" y="263.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">Pipeline ASP.NET Core · Program.cs</text>
+<text x="1418" y="284.32" fill="#475569" font-size="12.1" xml:space="preserve">• AddDbContext&lt;AppDbContext&gt;(UseNpgsql &quot;DefaultConnection&quot;) · AddControllers con errores de modelo</text>
+<text x="1418" y="301.01" fill="#475569" font-size="12.1" xml:space="preserve">• CORS AllowAll · UseAuthentication (JWT Bearer) · UseAuthorization · Swagger</text>
+<text x="1418" y="317.71" fill="#475569" font-size="12.1" xml:space="preserve">• MapControllers() · configuración de servicios (R2, scraping, shopping, sesiones…)</text>
+<rect x="1405" y="405" width="380" height="230" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1418" y="428.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">AuthController · /api/auth</text>
+<text x="1418" y="448.89" fill="#475569" font-size="11.6" xml:space="preserve">• POST /auth/login → valida email + PasswordHasher</text>
+<text x="1418" y="464.89" fill="#475569" font-size="11.6" xml:space="preserve">• Emite JWT: NameIdentifier / sub, name, email, role</text>
+<text x="1418" y="480.90" fill="#475569" font-size="11.6" xml:space="preserve">• POST /auth/register (normaliza email y nombre)</text>
+<text x="1418" y="496.91" fill="#475569" font-size="11.6" xml:space="preserve">• Lee/escribe tabla usuarios</text>
+<text x="1418" y="512.92" fill="#475569" font-size="11.6" xml:space="preserve">• FelipeOS añade sesiones renovables</text>
+<text x="1418" y="528.93" fill="#475569" font-size="11.6" xml:space="preserve">• GameTracker usa el login JWT clásico</text>
+<rect x="1810" y="405" width="405" height="285" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1823" y="428.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">GamesController · /api/games</text>
+<text x="1823" y="448.89" fill="#475569" font-size="11.6" xml:space="preserve">• GET /games · GET /games/{id}</text>
+<text x="1823" y="464.89" fill="#475569" font-size="11.6" xml:space="preserve">• POST /games · PUT /games/{id} · DELETE /games/{id}</text>
+<text x="1823" y="480.90" fill="#475569" font-size="11.6" xml:space="preserve">• GET /games/covers [Authorize] → portadas R2</text>
+<text x="1823" y="496.91" fill="#475569" font-size="11.6" xml:space="preserve">• POST /games/{id}/image [Authorize] (multipart)</text>
+<text x="1823" y="512.92" fill="#475569" font-size="11.6" xml:space="preserve">• DELETE /games/{id}/image [Authorize]</text>
+<text x="1823" y="528.93" fill="#475569" font-size="11.6" xml:space="preserve">• Resuelve ImageKey → URL prefirmada R2</text>
+<text x="1823" y="544.93" fill="#475569" font-size="11.6" xml:space="preserve">• Escritura y portadas protegidas con JWT</text>
+<rect x="1405" y="740" width="380" height="480" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1418" y="763.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">StorageController · /api/storage</text>
+<text x="1418" y="783.71" fill="#475569" font-size="11.4" xml:space="preserve">• [Authorize] · datos aislados por usuario</text>
+<text x="1418" y="799.45" fill="#475569" font-size="11.4" xml:space="preserve">  (claim NameIdentifier / sub)</text>
+<text x="1418" y="815.18" fill="#475569" font-size="11.4" xml:space="preserve">• GET /storage → { drives, games }</text>
+<text x="1418" y="830.91" fill="#475569" font-size="11.4" xml:space="preserve">• GET/POST /storage/drives</text>
+<text x="1418" y="846.64" fill="#475569" font-size="11.4" xml:space="preserve">• GET/PUT/DELETE /storage/drives/{id}</text>
+<text x="1418" y="862.37" fill="#475569" font-size="11.4" xml:space="preserve">• POST /storage/drives/defaults</text>
+<text x="1418" y="878.11" fill="#475569" font-size="11.4" xml:space="preserve">  (3 discos PS si aún no hay discos)</text>
+<text x="1418" y="893.84" fill="#475569" font-size="11.4" xml:space="preserve">• GET /storage/games?driveId · POST /storage/games</text>
+<text x="1418" y="909.57" fill="#475569" font-size="11.4" xml:space="preserve">• PUT/DELETE /storage/games/{id}</text>
+<text x="1418" y="925.30" fill="#475569" font-size="11.4" xml:space="preserve">• POST /storage/import (migración legacy una vez)</text>
+<text x="1418" y="941.03" fill="#475569" font-size="11.4" xml:space="preserve">• Reglas: plataforma según tipo (HDD solo PS4),</text>
+<text x="1418" y="956.77" fill="#475569" font-size="11.4" xml:space="preserve">  estados, capacidad/reservado, nombre único,</text>
+<text x="1418" y="972.50" fill="#475569" font-size="11.4" xml:space="preserve">  ownership y borrado en cascada del disco</text>
+<rect x="1810" y="740" width="405" height="300" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1823" y="763.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">AppDbContext · EF Core 10</text>
+<text x="1823" y="783.97" fill="#475569" font-size="11.7" xml:space="preserve">• DbSet: Games, Usuarios, StorageDrives,</text>
+<text x="1823" y="800.12" fill="#475569" font-size="11.7" xml:space="preserve">  StorageGames, sesiones, Shopping, etc.</text>
+<text x="1823" y="816.26" fill="#475569" font-size="11.7" xml:space="preserve">• ConfigureStorage() · ConfigurarSesiones()</text>
+<text x="1823" y="832.41" fill="#475569" font-size="11.7" xml:space="preserve">• Npgsql → PostgreSQL (Neon)</text>
+<text x="1823" y="848.56" fill="#475569" font-size="11.7" xml:space="preserve">• Migraciones en FelipeOS.API/Migrations</text>
+<text x="1823" y="864.70" fill="#475569" font-size="11.7" xml:space="preserve">  · 20261217162704_AddStorageModule</text>
+<text x="1823" y="880.85" fill="#475569" font-size="11.7" xml:space="preserve">  · tablas VIVERO_storage_*</text>
+<text x="1823" y="896.99" fill="#475569" font-size="11.7" xml:space="preserve">• Cascadas: Usuario→Drives→Games; GameId SET NULL</text>
+<rect x="1810" y="1120" width="405" height="250" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1823" y="1143.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">Contexto FelipeOS.API</text>
+<text x="1823" y="1163.97" fill="#475569" font-size="11.7" xml:space="preserve">• API compartida por varias aplicaciones</text>
+<text x="1823" y="1180.12" fill="#475569" font-size="11.7" xml:space="preserve">• Módulos: Auth/Sesiones, Games, Storage,</text>
+<text x="1823" y="1196.26" fill="#475569" font-size="11.7" xml:space="preserve">  Shopping, ControlSubs, MotoLog, Scraping…</text>
+<text x="1823" y="1212.41" fill="#475569" font-size="11.7" xml:space="preserve">• GameTracker usa solo:</text>
+<text x="1823" y="1228.56" fill="#475569" font-size="11.7" xml:space="preserve">  AuthController · GamesController ·</text>
+<text x="1823" y="1244.70" fill="#475569" font-size="11.7" xml:space="preserve">  StorageController</text>
+<text x="1823" y="1260.85" fill="#475569" font-size="11.7" xml:space="preserve">• JWT: validación de firma y expiración</text>
+<rect x="2300" y="240" width="330" height="250" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="2313" y="263.33" fill="#9a3412" font-size="15.5" xml:space="preserve">usuarios (FelipeOS)</text>
+<text x="2313" y="283.89" fill="#475569" font-size="11.6" xml:space="preserve">id uuid PK</text>
+<text x="2313" y="299.89" fill="#475569" font-size="11.6" xml:space="preserve">nombre varchar</text>
+<text x="2313" y="315.90" fill="#475569" font-size="11.6" xml:space="preserve">email varchar · UNIQUE (ux_usuarios_email)</text>
+<text x="2313" y="331.91" fill="#475569" font-size="11.6" xml:space="preserve">password_hash varchar</text>
+<text x="2313" y="347.92" fill="#475569" font-size="11.6" xml:space="preserve">activo bool</text>
+<text x="2313" y="363.93" fill="#475569" font-size="11.6" xml:space="preserve">role varchar default &quot;User&quot;</text>
+<text x="2313" y="379.93" fill="#475569" font-size="11.6" xml:space="preserve">fecha_creacion / fecha_actualizacion</text>
+<rect x="2670" y="240" width="370" height="385" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="2683" y="263.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">Game · tabla &quot;Game&quot;</text>
+<text x="2683" y="283.89" fill="#475569" font-size="11.6" xml:space="preserve">id serial PK</text>
+<text x="2683" y="299.89" fill="#475569" font-size="11.6" xml:space="preserve">title · platform · pcStore</text>
+<text x="2683" y="315.90" fill="#475569" font-size="11.6" xml:space="preserve">status · rating · description</text>
+<text x="2683" y="331.91" fill="#475569" font-size="11.6" xml:space="preserve">imageUrl · imageKey (R2)</text>
+<text x="2683" y="347.92" fill="#475569" font-size="11.6" xml:space="preserve">targetYear · replayable · platinated</text>
+<text x="2683" y="363.93" fill="#475569" font-size="11.6" xml:space="preserve">isOnline · genres[] · hoursPlayed · progress</text>
+<text x="2683" y="379.93" fill="#475569" font-size="11.6" xml:space="preserve">createdAt</text>
+<text x="2683" y="395.94" fill="#475569" font-size="11.6" xml:space="preserve"></text>
+<text x="2683" y="411.95" fill="#475569" font-size="11.6" xml:space="preserve">Nota: colección global de juegos,</text>
+<text x="2683" y="427.96" fill="#475569" font-size="11.6" xml:space="preserve">sin user_id (compartida por el backend).</text>
+<rect x="2300" y="585" width="360" height="300" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="2313" y="608.33" fill="#9a3412" font-size="15.5" xml:space="preserve">VIVERO_storage_drives</text>
+<text x="2313" y="628.50" fill="#475569" font-size="11.15" xml:space="preserve">id serial PK (int)</text>
+<text x="2313" y="643.89" fill="#475569" font-size="11.15" xml:space="preserve">user_id uuid FK → usuarios.id (CASCADE)</text>
+<text x="2313" y="659.27" fill="#475569" font-size="11.15" xml:space="preserve">name varchar(60) NOT NULL</text>
+<text x="2313" y="674.66" fill="#475569" font-size="11.15" xml:space="preserve">type varchar(20): internal-ssd |</text>
+<text x="2313" y="690.05" fill="#475569" font-size="11.15" xml:space="preserve">  external-nvme | external-hdd</text>
+<text x="2313" y="705.43" fill="#475569" font-size="11.15" xml:space="preserve">capacity_gb double NULL (null = sin configurar)</text>
+<text x="2313" y="720.82" fill="#475569" font-size="11.15" xml:space="preserve">reserved_gb double NOT NULL default 0</text>
+<text x="2313" y="736.21" fill="#475569" font-size="11.15" xml:space="preserve">created_at / updated_at timestamptz</text>
+<text x="2313" y="751.60" fill="#475569" font-size="11.15" xml:space="preserve">UNIQUE (user_id, name) · INDEX user_id</text>
+<rect x="2700" y="655" width="340" height="360" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="2713" y="678.33" fill="#9a3412" font-size="15.5" xml:space="preserve">VIVERO_storage_games</text>
+<text x="2713" y="698.46" fill="#475569" font-size="11.1" xml:space="preserve">id serial PK (int)</text>
+<text x="2713" y="713.77" fill="#475569" font-size="11.1" xml:space="preserve">drive_id int FK → drives.id (CASCADE)</text>
+<text x="2713" y="729.09" fill="#475569" font-size="11.1" xml:space="preserve">game_id int NULL FK → Game.id (SET NULL)</text>
+<text x="2713" y="744.41" fill="#475569" font-size="11.1" xml:space="preserve">  (vínculo futuro con la colección)</text>
+<text x="2713" y="759.73" fill="#475569" font-size="11.1" xml:space="preserve">title varchar(140) NOT NULL</text>
+<text x="2713" y="775.05" fill="#475569" font-size="11.1" xml:space="preserve">platform varchar(4): PS5 | PS4</text>
+<text x="2713" y="790.36" fill="#475569" font-size="11.1" xml:space="preserve">size_gb double NOT NULL (&gt; 0)</text>
+<text x="2713" y="805.68" fill="#475569" font-size="11.1" xml:space="preserve">status: Instalado | Descargando | Pendiente</text>
+<text x="2713" y="821.00" fill="#475569" font-size="11.1" xml:space="preserve">created_at / updated_at timestamptz</text>
+<text x="2713" y="836.32" fill="#475569" font-size="11.1" xml:space="preserve">INDEX drive_id · (drive_id, status) · game_id</text>
+<rect x="2300" y="1110" width="740" height="220" rx="14" fill="#fff1f7" stroke="#db2777" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="2313" y="1132.73" fill="#9d174d" font-size="14.8" xml:space="preserve">Cloudflare R2 · objetos (no es tabla SQL)</text>
+<text x="2313" y="1152.86" fill="#475569" font-size="11.4" xml:space="preserve">Bucket felipeos-media · prefijo gametracker-react/game-covers/</text>
+<text x="2313" y="1168.59" fill="#475569" font-size="11.4" xml:space="preserve">• game-covers/ARCHIVO.jpg → biblioteca compartida de portadas</text>
+<text x="2313" y="1184.32" fill="#475569" font-size="11.4" xml:space="preserve">• game-covers/{gameId}/image.ext → portada subida por juego (JPG/PNG/WebP ≤ 5 MB)</text>
+<text x="2313" y="1200.06" fill="#475569" font-size="11.4" xml:space="preserve">• GamesController firma URLs (12 h) y borra solo keys propias del juego</text>
+<text x="2313" y="1215.79" fill="#475569" font-size="11.4" xml:space="preserve">• R2StorageService (IFileStorageService) usando AWSSDK.S3</text>
+<rect x="2300" y="1360" width="740" height="240" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="2313" y="1382.73" fill="#9a3412" font-size="14.8" xml:space="preserve">Reglas y cálculos del módulo Almacenamiento</text>
+<text x="2313" y="1402.86" fill="#475569" font-size="11.4" xml:space="preserve">• Los cálculos (ocupado, libre, %, pendientes) se hacen en el frontend; no se guardan.</text>
+<text x="2313" y="1418.59" fill="#475569" font-size="11.4" xml:space="preserve">• Instalado + Descargando ocupan espacio; Pendiente no ocupa hasta instalarse.</text>
+<text x="2313" y="1434.32" fill="#475569" font-size="11.4" xml:space="preserve">• HDD externo solo admite PS4; SSD interno y NVMe admiten PS5 y PS4.</text>
+<text x="2313" y="1450.06" fill="#475569" font-size="11.4" xml:space="preserve">• Al borrar un disco se borran sus juegos (cascade); al borrar un Game,</text>
+<text x="2313" y="1465.79" fill="#475569" font-size="11.4" xml:space="preserve">  el StorageGame se conserva con game_id = NULL (SET NULL).</text>
+<text x="2313" y="1481.52" fill="#475569" font-size="11.4" xml:space="preserve">• Cada usuario solo ve y modifica sus propios discos y juegos.</text>
+<text x="2313" y="1497.25" fill="#475569" font-size="11.4" xml:space="preserve">• Migración aplicada: 20261217162704_AddStorageModule.</text>
+<line x1="310" y1="312" x2="345" y2="312" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<line x1="495" y1="420" x2="495" y2="430" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<line x1="645" y1="640" x2="725" y2="640" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<line x1="645" y1="792" x2="725" y2="792" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<line x1="645" y1="945" x2="725" y2="945" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<line x1="1015" y1="945" x2="1035" y2="945" stroke="#db2777" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#a-pink)"/>
+<line x1="645" y1="1185" x2="725" y2="1185" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-blue)"/>
+<line x1="1325" y1="312" x2="1405" y2="312" stroke="#059669" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-green)"/>
+<line x1="1325" y1="1185" x2="1405" y2="1185" stroke="#059669" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-green)"/>
+<line x1="1595" y1="365" x2="1595" y2="405" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-purple)"/>
+<line x1="2012" y1="365" x2="2012" y2="405" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-purple)"/>
+<line x1="2012" y1="690" x2="2012" y2="740" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-purple)"/>
+<line x1="1785" y1="900" x2="1810" y2="900" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-purple)"/>
+<line x1="2215" y1="860" x2="2300" y2="860" stroke="#7c3aed" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-purple)"/>
+<line x1="2215" y1="560" x2="2300" y2="1150" stroke="#db2777" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#a-pink)"/>
+<line x1="2465" y1="490" x2="2465" y2="585" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-orange)"/>
+<line x1="2660" y1="745" x2="2700" y2="745" stroke="#ea580c" stroke-width="2.2" stroke-linecap="round" marker-end="url(#a-orange)"/>
+<line x1="2855" y1="625" x2="2855" y2="655" stroke="#db2777" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="8 6" marker-end="url(#a-pink)"/>
+<text x="2476" y="536.03" fill="#c2410c" font-size="10.5" xml:space="preserve">1 : N</text>
+<text x="2476" y="549.15" fill="#c2410c" font-size="10.5" xml:space="preserve">CASCADE</text>
+<text x="2664" y="723.03" fill="#c2410c" font-size="10.5" xml:space="preserve">1 : N</text>
+<text x="2862" y="640.17" fill="#9d174d" font-size="9.5" xml:space="preserve">0..1 : N · SET NULL</text>
+<text x="2224" y="851.03" fill="#6d28d9" font-size="10.5" xml:space="preserve">Npgsql</text>
+<text x="2224" y="864.15" fill="#6d28d9" font-size="10.5" xml:space="preserve">SQL</text>
+<text x="1340" y="297.03" fill="#047857" font-size="10.5" xml:space="preserve">HTTPS</text>
+<text x="1340" y="310.15" fill="#047857" font-size="10.5" xml:space="preserve">+ JWT</text>
+<text x="1338" y="1169.03" fill="#047857" font-size="10.5" xml:space="preserve">storageApi</text>
+<text x="1338" y="1182.15" fill="#047857" font-size="10.5" xml:space="preserve">(JWT)</text>
+<rect x="50" y="1810" width="3020" height="350" rx="14" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+<text x="76" y="1848.92" fill="#0f172a" font-size="22" xml:space="preserve">Flujo completo paso a paso</text>
+<rect x="76" y="1880" width="720" height="245" rx="14" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+<text x="89" y="1903.33" fill="#1e3a8a" font-size="15.5" xml:space="preserve">1 · Autenticación</text>
+<text x="89" y="1924.06" fill="#475569" font-size="11.8" xml:space="preserve">Login.jsx → authApi.login → POST /api/auth/login</text>
+<text x="89" y="1940.34" fill="#475569" font-size="11.8" xml:space="preserve">→ AuthController valida usuarios + PasswordHasher</text>
+<text x="89" y="1956.63" fill="#475569" font-size="11.8" xml:space="preserve">→ responde JWT (NameIdentifier, sub, role…)</text>
+<text x="89" y="1972.91" fill="#475569" font-size="11.8" xml:space="preserve">→ App guarda authToken en localStorage</text>
+<text x="89" y="1989.19" fill="#475569" font-size="11.8" xml:space="preserve">→ Axios lo envía como Authorization: Bearer &lt;token&gt;</text>
+<text x="89" y="2005.48" fill="#475569" font-size="11.8" xml:space="preserve">→ useGames carga GET /api/games y pinta la colección</text>
+<rect x="826" y="1880" width="720" height="245" rx="14" fill="#ffffff" stroke="#059669" stroke-width="2"/>
+<text x="839" y="1903.33" fill="#065f46" font-size="15.5" xml:space="preserve">2 · Colección y portadas</text>
+<text x="839" y="1924.06" fill="#475569" font-size="11.8" xml:space="preserve">App → useGames → gamesApi → /api/games</text>
+<text x="839" y="1940.34" fill="#475569" font-size="11.8" xml:space="preserve">→ GamesController → EF Core → tabla Game</text>
+<text x="839" y="1956.63" fill="#475569" font-size="11.8" xml:space="preserve">GameForm: portada por URL, subida (/image) o biblioteca R2</text>
+<text x="839" y="1972.91" fill="#475569" font-size="11.8" xml:space="preserve">useCovers → GET /games/covers → URLs prefirmadas R2</text>
+<text x="839" y="1989.19" fill="#475569" font-size="11.8" xml:space="preserve">GameForm → aiService → proveedor IA (directo desde el navegador)</text>
+<text x="839" y="2005.48" fill="#475569" font-size="11.8" xml:space="preserve">DataTools: export local JSON/CSV · import con POST /games</text>
+<rect x="1576" y="1880" width="720" height="245" rx="14" fill="#ffffff" stroke="#7c3aed" stroke-width="2"/>
+<text x="1589" y="1903.33" fill="#5b21b6" font-size="15.5" xml:space="preserve">3 · Almacenamiento</text>
+<text x="1589" y="1924.06" fill="#475569" font-size="11.8" xml:space="preserve">Storage.jsx → useStorage → storageApi → /api/storage</text>
+<text x="1589" y="1940.34" fill="#475569" font-size="11.8" xml:space="preserve">→ StorageController (JWT) → VIVERO_storage_drives / _games</text>
+<text x="1589" y="1956.63" fill="#475569" font-size="11.8" xml:space="preserve">Crear/editar → validaciones de tipo, plataforma y capacidad</text>
+<text x="1589" y="1972.91" fill="#475569" font-size="11.8" xml:space="preserve">Si existe gameTracker.storage.v1 → POST /storage/import (una vez)</text>
+<text x="1589" y="1989.19" fill="#475569" font-size="11.8" xml:space="preserve">Cálculos de ocupación y espacio libre en constants/storageOptions</text>
+<text x="1589" y="2005.48" fill="#475569" font-size="11.8" xml:space="preserve">Borrar disco → 204 y cascada en juegos del disco</text>
+<rect x="2326" y="1880" width="720" height="245" rx="14" fill="#ffffff" stroke="#ea580c" stroke-width="2"/>
+<text x="2339" y="1903.33" fill="#9a3412" font-size="15.5" xml:space="preserve">4 · Estadísticas y extras</text>
+<text x="2339" y="1924.06" fill="#475569" font-size="11.8" xml:space="preserve">App pasa games → Statistics.jsx (lazy) → Recharts</text>
+<text x="2339" y="1940.34" fill="#475569" font-size="11.8" xml:space="preserve">useGameFilters: filtros, orden y paginación en cliente</text>
+<text x="2339" y="1956.63" fill="#475569" font-size="11.8" xml:space="preserve">RandomGameModal: elegir juego y pasarlo a Jugando (PUT /games/:id)</text>
+<text x="2339" y="1972.91" fill="#475569" font-size="11.8" xml:space="preserve">Preferencias: theme, yearGoal y ajustes IA en localStorage</text>
+<text x="2339" y="1989.19" fill="#475569" font-size="11.8" xml:space="preserve">Tema: html[data-theme=&quot;light&quot; | &quot;dark&quot;]</text>
+<text x="2339" y="2005.48" fill="#475569" font-size="11.8" xml:space="preserve">PWA/íconos: manifest GameTracker + íconos nuevos</text>
+</svg>

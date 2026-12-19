@@ -11,6 +11,7 @@ import {
     summarizeDrive,
     validateGameForm
 } from '../constants/storageOptions';
+import FormSelect from './FormSelect';
 import Icon from './Icon';
 
 const FIELD_IDS = {
@@ -89,19 +90,19 @@ const StorageGameForm = ({ form, editingId, drives, games, isSaving = false, onC
 
             <div className="space-y-4 p-4 sm:p-5">
                 <div>
-                    <label htmlFor={FIELD_IDS.driveId} className="field-label">Disco <span className="text-[color:var(--accent)]">*</span></label>
-                    <select
+                    <FormSelect
                         id={FIELD_IDS.driveId}
-                        value={form.driveId}
-                        onChange={(event) => changeDrive(event.target.value)}
-                        className={`field field-select mt-1.5 ${errors.driveId ? 'field-error' : ''}`}
-                        aria-invalid={Boolean(errors.driveId)}
-                    >
-                        <option value="">Elige un disco</option>
-                        {drives.map((drive) => (
-                            <option key={drive.id} value={drive.id}>{getDriveOptionLabel(drive)}</option>
-                        ))}
-                    </select>
+                        label="Disco *"
+                        value={selectedDrive ? getDriveOptionLabel(selectedDrive) : ''}
+                        options={drives.map(getDriveOptionLabel)}
+                        empty="Elige un disco"
+                        onChange={(label) => {
+                            const drive = drives.find((item) => getDriveOptionLabel(item) === label);
+                            if (drive) changeDrive(String(drive.id));
+                        }}
+                        icon="drive"
+                        invalid={Boolean(errors.driveId)}
+                    />
                     {typeMeta && <p className="field-hint mt-1.5">{typeMeta.description}</p>}
                     {errors.driveId && <ErrorMessage>{errors.driveId}</ErrorMessage>}
                 </div>

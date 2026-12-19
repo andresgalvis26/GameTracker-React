@@ -6,6 +6,7 @@ import {
 } from 'recharts';
 import { getGameProgress } from '../constants/gameOptions';
 import Icon from './Icon';
+import StorageStats from './StorageStats';
 
 const PLATFORM_COLORS = ['#7c9cff', '#22d3ee', '#a78bfa', '#34d399', '#fbbf24', '#fb7185', '#f472b6', '#38bdf8'];
 const STATUS_COLORS = {
@@ -225,6 +226,8 @@ const Statistics = ({ games }) => {
                 <StatTile title="Horas jugadas" value={`${totalHours.toLocaleString('es-ES', { maximumFractionDigits: 1 })} h`} detail={gamesWithHours > 0 ? `En ${gamesWithHours} juegos` : 'Sin horas registradas'} icon="clockHistory" tone="cyan" />
                 <StatTile title="Progreso medio" value={`${averageProgress}%`} detail={`${progressValues.length} juegos con progreso`} icon="chart" tone="blue" />
             </div>
+
+            <StorageStats />
 
             <div className="grid gap-4 xl:grid-cols-[1.45fr_1fr]">
                 <ChartCard title="Actividad mensual" subtitle="Juegos añadidos durante los últimos 8 meses" icon="chart" tone="blue">

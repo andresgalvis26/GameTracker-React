@@ -15,7 +15,6 @@ import Modal from './components/Modal';
 import Navbar from './components/Navbar';
 import RandomGameModal from './components/RandomGameModal';
 import { EMPTY_FORM, gameToForm, pickRandomGame, completedInYear } from './constants/gameOptions';
-import { useAiSettings } from './hooks/useAiSettings';
 import { useCovers } from './hooks/useCovers';
 import { useGameFilters } from './hooks/useGameFilters';
 import { useGames } from './hooks/useGames';
@@ -44,7 +43,6 @@ function App() {
     const [randomGame, setRandomGame] = useState(null);
     const { covers, isLoadingCovers, coversError, loadCovers } = useCovers(isAuthenticated, formOpen);
     const { theme, toggleTheme } = useTheme();
-    const { settings: aiSettings, updateSettings: updateAiSettings } = useAiSettings();
     const { yearGoal, setYearGoal } = useYearGoal();
     const openSettings = () => setSettingsOpen(true);
     const alertBase = theme === 'light'
@@ -217,7 +215,6 @@ function App() {
                                     onChange={handleFormChange}
                                     onSubmit={submitForm}
                                     onCancel={() => resetForm()}
-                                    aiSettings={aiSettings}
                                     onOpenSettings={openSettings}
                                     covers={covers}
                                     coversLoading={isLoadingCovers}
@@ -301,7 +298,7 @@ function App() {
                 {selectedGame && <GameDetails game={selectedGame} onEdit={editFromDetails} onClose={() => setDetailsOpen(false)} />}
             </Modal>
             <Modal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} title="Configuración de IA" showFooter={false}>
-                <AiSettings settings={aiSettings} onChange={updateAiSettings} />
+                <AiSettings />
             </Modal>
             <Modal isOpen={randomOpen} onClose={() => setRandomOpen(false)} title="Sorpresa" showFooter={false}>
                 <RandomGameModal game={randomGame} onReroll={rerollRandom} onPlay={playRandomGame} onOpen={(game) => { setRandomOpen(false); openDetails(game); }} onClose={() => setRandomOpen(false)} />

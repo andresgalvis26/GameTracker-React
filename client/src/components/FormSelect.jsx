@@ -2,7 +2,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import Icon from './Icon';
 
-const FormSelect = ({ id, label, value, options, empty, onChange, icon = 'layers', className = '' }) => {
+const FormSelect = ({ id, label, value, options, empty = '', onChange, icon = 'layers', className = '', invalid = false }) => {
     const [isOpen, setIsOpen] = useState(false);
     const [highlighted, setHighlighted] = useState(0);
     const rootRef = useRef(null);
@@ -11,7 +11,10 @@ const FormSelect = ({ id, label, value, options, empty, onChange, icon = 'layers
     const valueId = useId();
     const listId = useId();
     const optionId = (index) => `${listId}-option-${index}`;
-    const items = [{ value: '', label: empty, placeholder: true }, ...options.map((option) => ({ value: option, label: option }))];
+    const items = [
+        ...(empty ? [{ value: '', label: empty, placeholder: true }] : []),
+        ...options.map((option) => ({ value: option, label: option }))
+    ];
     const selectedIndex = Math.max(0, items.findIndex((item) => item.value === value));
     const selected = items[selectedIndex];
 
@@ -60,6 +63,7 @@ const FormSelect = ({ id, label, value, options, empty, onChange, icon = 'layers
                 openMenu();
                 return;
             }
+            if (!items.length) return;
             setHighlighted((current) => (event.key === 'ArrowDown' ? (current + 1) % items.length : (current - 1 + items.length) % items.length));
             return;
         }
@@ -76,8 +80,11 @@ const FormSelect = ({ id, label, value, options, empty, onChange, icon = 'layers
         if (event.key === 'Enter' || event.key === ' ') {
             if (event.target.closest('[role="option"]')) return;
             event.preventDefault();
-            if (isOpen) choose(items[highlighted]);
-            else openMenu();
+            if (isOpen) {
+                if (items[highlighted]) choose(items[highlighted]);
+            } else if (items.length) {
+                openMenu();
+            }
         }
     };
 
@@ -88,13 +95,14 @@ const FormSelect = ({ id, label, value, options, empty, onChange, icon = 'layers
                 ref={buttonRef}
                 type="button"
                 id={id}
-                className={`field select-trigger ${isOpen ? 'select-trigger-open' : ''}`}
+                className={`field select-trigger ${isOpen ? 'select-trigger-open' : ''} ${invalid ? 'field-error' : ''}`}
                 aria-haspopup="listbox"
                 aria-expanded={isOpen}
                 aria-controls={listId}
                 aria-labelledby={`${labelId} ${valueId}`}
                 aria-activedescendant={isOpen ? optionId(highlighted) : undefined}
-                onClick={() => (isOpen ? setIsOpen(false) : openMenu())}
+                aria-invalid={invalid || undefined}
+                onClick={() => (isOpen ? setIsOpen(false) : items.length && openMenu())}
             >
                 <span className="select-prefix"><Icon name={icon} size={15} /></span>
                 <span id={valueId} className={`select-trigger-value ${selected.placeholder ? 'is-placeholder' : ''}`}>{selected.label}</span>
@@ -131,10 +139,11 @@ FormSelect.propTypes = {
     label: PropTypes.string.isRequired,
     value: PropTypes.string.isRequired,
     options: PropTypes.arrayOf(PropTypes.string).isRequired,
-    empty: PropTypes.string.isRequired,
+    empty: PropTypes.string,
     onChange: PropTypes.func.isRequired,
     icon: PropTypes.string,
-    className: PropTypes.string
+    className: PropTypes.string,
+    invalid: PropTypes.bool
 };
 
 export default FormSelect;

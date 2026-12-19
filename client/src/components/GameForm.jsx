@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { coverLabel } from '../constants/coverOptions';
 import { PC_STORES, PLATFORMS, STATUSES, GENRES } from '../constants/gameOptions';
+import { useAiSettingsContext } from '../context/aiSettingsContext';
 import { generate, looksLikeReasoning, sanitizeAiText } from '../services/aiService';
 import FormSelect from './FormSelect';
 import Icon from './Icon';
@@ -20,7 +21,8 @@ const initialCoverMode = (form) => {
     return 'library';
 };
 
-const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, aiSettings, onOpenSettings, covers, coversLoading, coversError, onReloadCovers }) => {
+const GameForm = ({ form, isEditing, isSaving, onChange, onSubmit, onCancel, onOpenSettings, covers, coversLoading, coversError, onReloadCovers }) => {
+    const { settings: aiSettings } = useAiSettingsContext();
     const [coverMode, setCoverMode] = useState(() => initialCoverMode(form));
     const [coverSearch, setCoverSearch] = useState('');
     const [errors, setErrors] = useState({});
@@ -561,7 +563,6 @@ GameForm.propTypes = {
     onChange: PropTypes.func.isRequired,
     onSubmit: PropTypes.func.isRequired,
     onCancel: PropTypes.func.isRequired,
-    aiSettings: PropTypes.object.isRequired,
     onOpenSettings: PropTypes.func.isRequired,
     covers: PropTypes.array.isRequired,
     coversLoading: PropTypes.bool.isRequired,

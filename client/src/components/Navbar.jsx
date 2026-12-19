@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
+import { APP_VERSION } from '../constants/appMeta';
 import Icon from './Icon';
 
 const GoalEditor = ({ id, formId, yearGoal, completedThisYear, goalDraft, setGoalDraft, onSave, onClear, onEscape }) => {
@@ -84,8 +85,11 @@ const Navbar = ({
             <aside className="sidebar" aria-label="Navegación principal">
                 <div className="sidebar-brand">
                     <div className="brand-mark"><img src="/android-chrome-192x192.png" alt="" width="42" height="42" /></div>
-                    <div>
-                        <p className="sidebar-title">GameTracker</p>
+                    <div className="min-w-0">
+                        <div className="flex items-center gap-2">
+                            <p className="sidebar-title">GameTracker</p>
+                            <span className="app-version-badge" title={`Versión instalada ${APP_VERSION}`}>v{APP_VERSION}</span>
+                        </div>
                         <p className="sidebar-subtitle">Colección y progreso</p>
                     </div>
                 </div>
@@ -99,13 +103,13 @@ const Navbar = ({
                                 Mi colección
                                 <span className="nav-item-badge">{totalGames}</span>
                             </button>
-                            <button type="button" onClick={() => onChangeView('statistics')} className={`nav-item ${activeView === 'statistics' ? 'nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
-                                <span className="nav-item-icon"><Icon name="chart" size={18} /></span>
-                                Estadísticas
-                            </button>
                             <button type="button" onClick={() => onChangeView('storage')} className={`nav-item ${activeView === 'storage' ? 'nav-item-active' : ''}`} aria-current={activeView === 'storage' ? 'page' : undefined}>
                                 <span className="nav-item-icon"><Icon name="drive" size={18} /></span>
                                 Almacenamiento
+                            </button>
+                            <button type="button" onClick={() => onChangeView('statistics')} className={`nav-item ${activeView === 'statistics' ? 'nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
+                                <span className="nav-item-icon"><Icon name="chart" size={18} /></span>
+                                Estadísticas
                             </button>
                         </nav>
                     </div>
@@ -162,7 +166,7 @@ const Navbar = ({
                 <div className="flex min-w-0 items-center gap-2.5">
                     <div className="brand-mark !h-9 !w-9 !rounded-xl"><img src="/android-chrome-192x192.png" alt="" width="36" height="36" /></div>
                     <div className="min-w-0">
-                        <p className="truncate text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">GameTracker</p>
+                        <p className="truncate text-sm font-black tracking-[-0.02em] text-[color:var(--text)]">GameTracker <span className="app-version-badge app-version-badge-mobile">v{APP_VERSION}</span></p>
                         <p className="truncate text-[0.6rem] uppercase tracking-[0.12em] text-[color:var(--text-3)]">Colección y progreso</p>
                     </div>
                 </div>
@@ -206,11 +210,11 @@ const Navbar = ({
                 <button type="button" onClick={() => cycleView('collection')} className={`mobile-nav-item ${activeView === 'collection' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'collection' ? 'page' : undefined}>
                     <Icon name="library" size={17} /> Colección
                 </button>
-                <button type="button" onClick={() => cycleView('statistics')} className={`mobile-nav-item ${activeView === 'statistics' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
-                    <Icon name="chart" size={17} /> Estadísticas
-                </button>
                 <button type="button" onClick={() => cycleView('storage')} className={`mobile-nav-item ${activeView === 'storage' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'storage' ? 'page' : undefined} aria-label="Almacenamiento">
                     <Icon name="drive" size={17} /> Almacén
+                </button>
+                <button type="button" onClick={() => cycleView('statistics')} className={`mobile-nav-item ${activeView === 'statistics' ? 'mobile-nav-item-active' : ''}`} aria-current={activeView === 'statistics' ? 'page' : undefined}>
+                    <Icon name="chart" size={17} /> Estadísticas
                 </button>
             </nav>
         </>

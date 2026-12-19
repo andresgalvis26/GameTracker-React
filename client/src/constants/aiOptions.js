@@ -2,7 +2,9 @@ export const EMPTY_AI_SETTINGS = {
     baseUrl: 'https://api.openai.com/v1',
     apiKey: '',
     model: '',
-    models: []
+    models: [],
+    connectedBaseUrl: '',
+    connectedAt: ''
 };
 
 export const AI_PRESETS = [
@@ -29,5 +31,17 @@ export const normalizeBaseUrl = (url) => {
         return trimmed;
     } catch {
         return trimmed;
+    }
+};
+
+export const getAiProviderLabel = (baseUrl) => {
+    const normalized = normalizeBaseUrl(baseUrl);
+    if (!normalized) return 'Sin proveedor';
+    const preset = AI_PRESETS.find((item) => normalizeBaseUrl(item.baseUrl) === normalized);
+    if (preset) return preset.label;
+    try {
+        return new URL(normalized).hostname.replace(/^api\./i, '');
+    } catch {
+        return normalized;
     }
 };

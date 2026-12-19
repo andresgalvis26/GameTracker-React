@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { DRIVE_TYPE_OPTIONS, formatGB, getDriveTypeMeta, validateDriveForm } from '../constants/storageOptions';
+import FormSelect from './FormSelect';
 import Icon from './Icon';
 
 const FIELD_IDS = {
@@ -46,6 +47,7 @@ const StorageDriveForm = ({ form, editingId, drives, games, isSaving = false, on
     };
 
     const typeMeta = getDriveTypeMeta(form.type);
+    const typeLabel = DRIVE_TYPE_OPTIONS.find((option) => option.value === form.type)?.label || typeMeta.label;
     const capacity = Number(form.capacityGB);
     const reserved = form.reservedGB === '' || form.reservedGB === null || form.reservedGB === undefined ? 0 : Number(form.reservedGB);
     const usablePreview = Number.isFinite(capacity) && capacity > 0 && Number.isFinite(reserved) && reserved >= 0 && reserved < capacity
@@ -84,16 +86,18 @@ const StorageDriveForm = ({ form, editingId, drives, games, isSaving = false, on
                 </div>
 
                 <div>
-                    <label htmlFor={FIELD_IDS.type} className="field-label">Tipo de disco <span className="text-[color:var(--accent)]">*</span></label>
-                    <select
+                    <FormSelect
                         id={FIELD_IDS.type}
-                        value={form.type}
-                        onChange={(event) => update({ type: event.target.value })}
-                        className={`field field-select mt-1.5 ${errors.type ? 'field-error' : ''}`}
-                        aria-invalid={Boolean(errors.type)}
-                    >
-                        {DRIVE_TYPE_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                    </select>
+                        label="Tipo de disco *"
+                        value={typeLabel}
+                        options={DRIVE_TYPE_OPTIONS.map((option) => option.label)}
+                        onChange={(label) => {
+                            const option = DRIVE_TYPE_OPTIONS.find((item) => item.label === label);
+                            if (option) update({ type: option.value });
+                        }}
+                        icon="drive"
+                        invalid={Boolean(errors.type)}
+                    />
                     <p className="field-hint mt-1.5">{typeMeta.description}</p>
                     {errors.type && <ErrorMessage>{errors.type}</ErrorMessage>}
                 </div>

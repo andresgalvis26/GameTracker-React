@@ -27,6 +27,7 @@ const StorageDriveCard = ({ drive, summary, games, hasFilters, onAddGame, onEdit
     const barClass = summary.overflowGB > 0 || summary.usedPercent >= 90
         ? 'storage-bar-danger'
         : summary.usedPercent >= 75 ? 'storage-bar-warn' : '';
+    const isScrollableList = games.length > 6;
 
     return (
         <article className={`storage-drive tone-${typeMeta.tone}`} aria-labelledby={`storage-drive-${drive.id}`}>
@@ -122,7 +123,11 @@ const StorageDriveCard = ({ drive, summary, games, hasFilters, onAddGame, onEdit
                         <p>{hasFilters && summary.totalGames > 0 ? 'Sin coincidencias con la búsqueda o el filtro.' : 'Todavía no hay juegos en este disco.'}</p>
                     </div>
                 ) : (
-                    <ul className="storage-game-list">
+                    <ul
+                        className="storage-game-list"
+                        aria-label={`Juegos en ${drive.name}`}
+                        tabIndex={isScrollableList ? 0 : undefined}
+                    >
                         {games.map((game) => {
                             const statusMeta = getStatusMeta(game.status);
                             return (
@@ -164,7 +169,7 @@ StatusTile.propTypes = {
 
 StorageDriveCard.propTypes = {
     drive: PropTypes.shape({
-        id: PropTypes.string.isRequired,
+        id: PropTypes.oneOfType([PropTypes.string, PropTypes.number]).isRequired,
         name: PropTypes.string.isRequired,
         type: PropTypes.string.isRequired
     }).isRequired,

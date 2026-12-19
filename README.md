@@ -7,6 +7,7 @@
 [![Vite](https://img.shields.io/badge/Vite-7.2.4-646CFF?style=flat&logo=vite&logoColor=white)](https://vite.dev/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.18-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vitest](https://img.shields.io/badge/Vitest-5.0.1-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Version](https://img.shields.io/badge/version-1.0.0-7c9cff?style=flat)](CHANGELOG.md)
 
 ---
 
@@ -24,6 +25,7 @@
 - [Atajos de teclado](#-atajos-de-teclado)
 - [Integración de IA](#-integración-de-ia)
 - [Testing](#-testing)
+- [Versionado](#️-versionado)
 - [Notas y limitaciones](#-notas-y-limitaciones)
 - [Contribuir](#-contribuir)
 - [Licencia](#-licencia)
@@ -69,10 +71,12 @@
 - Actividad mensual (últimos 8 meses)
 - Rating promedio por plataforma y tiendas PC favoritas
 - Top 5 mejor puntuados e insights automáticos
+- Resumen de **Almacenamiento por disco** cuando hay datos registrados (ocupación, libre y estados)
 
 ### 🤖 Integración de IA (opcional)
 - Compatible con cualquier API tipo **OpenAI** (OpenAI, OpenRouter, DeepSeek, Groq, Mistral, xAI, Together, Cerebras, Moonshot, HuggingFace, LM Studio y Ollama)
-- Configuración de **URL base + API Key** y **listado de modelos** con marca de gratuito/pago
+- Configuración de **URL base + API Key** y **listado de modelos** con selector buscable, filtros Gratis/Pago, contadores y distinción visual por costo
+- La conexión queda ligada al proveedor: indica **Conectado a X** y limpia los modelos al cambiar de proveedor o credenciales
 - **Generar descripción** con panel de carga animado y efecto máquina de escribir
 - **Sugerir título** oficial del juego
 - Saneado automático para descartar razonamiento interno del modelo
@@ -91,6 +95,7 @@
 - Barra de ocupación, espacio libre, desglose por estado y avisos si se supera la capacidad
 - El HDD externo solo admite juegos PS4; el SSD interno y el NVMe admiten PS5 y PS4
 - Búsqueda y filtro por estado; datos persistidos por usuario en la API (importación automática de los datos locales de la v1)
+- Listas de juegos por disco con scroll interno para mantener las tarjetas compactas aunque haya muchos juegos
 
 ### 🎲 Extras
 - **Sorpresa**: elige un juego al azar del backlog/jugando
@@ -114,6 +119,15 @@
 
 ### Backend
 - **API REST externa** — la aplicación consume una API mediante `VITE_API_URL`. Este repositorio contiene únicamente el frontend (`client/`).
+
+---
+
+## 🗺️ Arquitectura
+
+Diagrama completo del flujo (frontend, hooks/servicios, API ASP.NET Core, tablas PostgreSQL/R2 y pasos de cada operación):
+
+- **Versión completa** — editable: [`docs/arquitectura-gametracker.excalidraw`](docs/arquitectura-gametracker.excalidraw) · vista previa: [`SVG`](docs/arquitectura-gametracker.svg) · [`PNG`](docs/arquitectura-gametracker.png)
+- **Versión resumida** — editable: [`docs/flujo-gametracker-resumen.excalidraw`](docs/flujo-gametracker-resumen.excalidraw) · vista previa: [`SVG`](docs/flujo-gametracker-resumen.svg) · [`PNG`](docs/flujo-gametracker-resumen.png)
 
 ---
 
@@ -174,6 +188,7 @@ GameTracker-React/
 │   ├── index.html
 │   ├── package.json
 │   └── vite.config.js
+├── docs/                           # Diagramas de arquitectura (Excalidraw + SVG/PNG)
 ├── dev.cmd                         # Arranque rápido (Windows CMD)
 ├── dev.ps1                         # Arranque rápido (PowerShell)
 ├── gametracker                     # Arranque rápido (Linux/macOS)
@@ -366,7 +381,7 @@ Configúrala desde el botón **⚙️** de la barra superior. La clave y el mode
 
 1. Elige un **preset** de proveedor (o escribe tu propia URL base)
 2. Introduce tu **API Key**
-3. Pulsa **Conectar y listar modelos** (se marcan los gratuitos 🟢 y de pago 💳)
+3. Pulsa **Conectar y listar modelos** (los gratuitos 🟢 aparecen primero y puedes buscarlos o filtrarlos frente a los de pago 💳)
 4. Selecciona el **modelo**
 5. En el formulario usa **✨ Generar con IA** (descripción) o **✨ Sugerir título**
 
@@ -389,6 +404,41 @@ Con **Vitest** se cubren las utilidades y la lógica clave:
 cd client
 npm run test
 ```
+
+---
+
+## 🏷️ Versionado
+
+GameTracker usa **SemVer** (`MAJOR.MINOR.PATCH`). Versión actual: **`1.0.0`**.
+
+| Cambio | Cuándo usarlo | Ejemplo |
+|---|---|---|
+| **MAJOR** | Cambios incompatibles: romper API, esquema de datos sin migración compatible o flujos existentes | `2.0.0` |
+| **MINOR** | Funcionalidades nuevas compatibles hacia atrás | `1.1.0` |
+| **PATCH** | Correcciones, rendimiento, estilos o seguridad sin romper contratos | `1.0.1` |
+
+### Dónde vive la versión
+
+- **Frontend**: `client/package.json` → Vite la inyecta en `import.meta.env.VITE_APP_VERSION`, en `<meta name="app-version">` y en la UI.
+- **Backend**: `<Version>` en `FelipeOS.API.csproj` y `GET /api/version`.
+- **Visible para el usuario**: badge `v1.0.0` en el sidebar, cabecera móvil y login.
+
+### Cómo publicar una versión
+
+```bash
+# 1. Subir versión del frontend (actualiza package.json y package-lock.json)
+cd client
+npm version patch --no-git-tag-version   # o minor / major
+
+# 2. Actualizar <Version> en FelipeOS.API.csproj (mismo número)
+
+# 3. Commit, tag y push en cada repo
+git commit -am "chore(release): v1.0.1"
+git tag -a v1.0.1 -m "GameTracker 1.0.1"
+git push origin main --tags
+```
+
+Los cambios relevantes se pueden documentar en [`CHANGELOG.md`](CHANGELOG.md).
 
 ---
 
