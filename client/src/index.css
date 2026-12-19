@@ -1050,6 +1050,23 @@ html[data-theme='light'] .modal-backdrop { background: radial-gradient(120% 100%
 @media (min-width: 640px) { .storage-toolbar-controls { width: auto; justify-content: flex-end; } }
 .storage-search { width: 100%; }
 @media (min-width: 640px) { .storage-search { width: 14rem; } }
+.storage-sort { display: inline-flex; align-items: center; gap: 0.2rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface-2); padding: 0.2rem; }
+.storage-sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  padding: 0.32rem 0.55rem;
+  font-size: 0.67rem;
+  font-weight: 700;
+  color: var(--text-3);
+  white-space: nowrap;
+  transition: color 160ms ease, background-color 160ms ease, border-color 160ms ease;
+}
+.storage-sort-btn:hover { color: var(--text); background: var(--surface-hover); }
+.storage-sort-btn.is-active { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-border); }
+.storage-heaviest-badge { color: var(--gold-text); background: var(--gold-soft); border-color: var(--gold-border); }
 .storage-drive-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); align-items: start; gap: 1rem; }
 
 .storage-drive {

@@ -329,8 +329,19 @@ export const filterStorageGames = (games = [], { search = '', status = '' } = {}
 
 const STATUS_ORDER = { Instalado: 0, Descargando: 1, Pendiente: 2 };
 
-export const sortStorageGames = (games = []) => [...games].sort((a, b) => {
+export const sortStorageGames = (games = [], { sortBy = 'default', sortOrder = 'desc' } = {}) => [...games].sort((a, b) => {
+    if (sortBy === 'size') {
+        const sizeDiff = (Number(a.sizeGB) || 0) - (Number(b.sizeGB) || 0);
+        if (sizeDiff !== 0) return sortOrder === 'asc' ? sizeDiff : -sizeDiff;
+        return a.title.localeCompare(b.title, 'es', { sensitivity: 'base' });
+    }
     const statusDiff = (STATUS_ORDER[a.status] ?? 9) - (STATUS_ORDER[b.status] ?? 9);
     if (statusDiff !== 0) return statusDiff;
     return a.title.localeCompare(b.title, 'es', { sensitivity: 'base' });
 });
+
+export const getHeaviestGame = (games = []) => games.reduce((heaviest, game) => {
+    if (!game) return heaviest;
+    if (!heaviest) return game;
+    return (Number(game.sizeGB) || 0) > (Number(heaviest.sizeGB) || 0) ? game : heaviest;
+}, null);

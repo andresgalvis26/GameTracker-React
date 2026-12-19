@@ -3,6 +3,13 @@
 Todos los cambios notables de GameTracker se documentan aquí.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y el proyecto usa [SemVer](https://semver.org/lang/es/).
 
+## [1.1.0] - 2026-12-19
+
+### Añadido
+
+- Ordenamiento de juegos por disco en Almacenamiento: estado/nombre o peso (mayor ↔ menor) con flechas de dirección.
+- Badge **Más pesado** sobre el juego de mayor tamaño de cada disco.
+
 ## [1.0.0] - 2026-12-19
 
 ### Añadido

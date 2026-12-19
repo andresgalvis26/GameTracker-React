@@ -11,6 +11,7 @@ import {
     filterStorageGames,
     formatGB,
     gameToForm,
+    getHeaviestGame,
     getSupportedPlatforms,
     normalizeStorageState,
     sortStorageGames,
@@ -196,6 +197,21 @@ describe('storageOptions', () => {
         expect(filterStorageGames(games, { status: 'Instalado' }).map((item) => item.id)).toEqual(['2', '4']);
         expect(filterStorageGames(games, { search: 'spider', status: 'Pendiente' })).toEqual([]);
         expect(sortStorageGames(games).map((item) => item.id)).toEqual(['2', '4', '3', '1']);
+    });
+
+    it('ordena por peso en ambos sentidos con desempate por título y detecta el más pesado', () => {
+        const games = [
+            game({ id: 'ligero', title: 'Astro Bot', sizeGB: 10 }),
+            game({ id: 'pesado', title: 'Gran Turismo 7', sizeGB: 110 }),
+            game({ id: 'medio-b', title: 'Zelda-like', sizeGB: 50 }),
+            game({ id: 'medio-a', title: 'Bloodborne', sizeGB: 50 })
+        ];
+        expect(sortStorageGames(games, { sortBy: 'size', sortOrder: 'desc' }).map((item) => item.id))
+            .toEqual(['pesado', 'medio-a', 'medio-b', 'ligero']);
+        expect(sortStorageGames(games, { sortBy: 'size', sortOrder: 'asc' }).map((item) => item.id))
+            .toEqual(['ligero', 'medio-a', 'medio-b', 'pesado']);
+        expect(getHeaviestGame(games)?.id).toBe('pesado');
+        expect(getHeaviestGame([])).toBeNull();
     });
 
     it('convierte entre modelos y formularios y formatea GB', () => {

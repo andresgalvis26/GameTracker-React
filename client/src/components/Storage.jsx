@@ -15,6 +15,7 @@ import {
     filterStorageGames,
     formatGB,
     gameToForm,
+    getHeaviestGame,
     getSupportedPlatforms,
     sortStorageGames,
     summarizeDrive,
@@ -31,6 +32,8 @@ const Storage = ({ theme = 'dark' }) => {
     } = useStorage();
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState('');
+    const [sortBy, setSortBy] = useState('default');
+    const [sortOrder, setSortOrder] = useState('desc');
     const [driveModalOpen, setDriveModalOpen] = useState(false);
     const [editingDriveId, setEditingDriveId] = useState(null);
     const [driveForm, setDriveForm] = useState(EMPTY_DRIVE_FORM);
@@ -51,6 +54,15 @@ const Storage = ({ theme = 'dark' }) => {
     const clearFilters = () => {
         setSearch('');
         setStatusFilter('');
+    };
+
+    const handleSizeSort = () => {
+        if (sortBy !== 'size') {
+            setSortBy('size');
+            setSortOrder('desc');
+        } else {
+            setSortOrder((current) => (current === 'desc' ? 'asc' : 'desc'));
+        }
     };
 
     const openCreateDrive = () => {
@@ -331,6 +343,32 @@ const Storage = ({ theme = 'dark' }) => {
                                     </button>
                                 ))}
                             </div>
+                            <div className="storage-sort" role="group" aria-label="Ordenar juegos">
+                                <button
+                                    type="button"
+                                    onClick={() => setSortBy('default')}
+                                    className={`storage-sort-btn ${sortBy === 'default' ? 'is-active' : ''}`}
+                                    aria-pressed={sortBy === 'default'}
+                                    title="Ordenar por estado y nombre"
+                                >
+                                    <Icon name="layers" size={13} /> Estado
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleSizeSort}
+                                    className={`storage-sort-btn ${sortBy === 'size' ? 'is-active' : ''}`}
+                                    aria-pressed={sortBy === 'size'}
+                                    aria-label={sortBy === 'size'
+                                        ? `Ordenar por peso, ${sortOrder === 'asc' ? 'menor a mayor' : 'mayor a menor'}. Pulsa para invertir`
+                                        : 'Ordenar por peso, de mayor a menor'}
+                                    title={sortBy === 'size'
+                                        ? `${sortOrder === 'asc' ? 'Peso: menor a mayor' : 'Peso: mayor a menor'} · clic para invertir`
+                                        : 'Ordenar por peso: mayor a menor'}
+                                >
+                                    <Icon name="arrowUpDown" size={13} /> Peso
+                                    <Icon name={sortBy === 'size' && sortOrder === 'asc' ? 'chevronUp' : 'chevronDown'} size={13} />
+                                </button>
+                            </div>
                             {hasFilters && (
                                 <button type="button" onClick={clearFilters} className="btn btn-ghost btn-sm">Limpiar filtros</button>
                             )}
@@ -340,13 +378,19 @@ const Storage = ({ theme = 'dark' }) => {
                     <div className="storage-drive-list stagger">
                         {drives.map((drive) => {
                             const driveSummary = summarizeDrive(drive, games);
-                            const visibleGames = sortStorageGames(filteredGames.filter((game) => game.driveId === drive.id));
+                            const driveGames = games.filter((game) => String(game.driveId) === String(drive.id));
+                            const heaviestGame = getHeaviestGame(driveGames);
+                            const visibleGames = sortStorageGames(
+                                filteredGames.filter((game) => String(game.driveId) === String(drive.id)),
+                                { sortBy, sortOrder }
+                            );
                             return (
                                 <StorageDriveCard
                                     key={drive.id}
                                     drive={drive}
                                     summary={driveSummary}
                                     games={visibleGames}
+                                    heaviestGameId={heaviestGame?.id ?? null}
                                     hasFilters={hasFilters}
                                     onAddGame={openCreateGame}
                                     onEditDrive={openEditDrive}

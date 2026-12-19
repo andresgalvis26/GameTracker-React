@@ -15,7 +15,7 @@ const StatusTile = ({ status, count, sizeGB }) => {
     );
 };
 
-const StorageDriveCard = ({ drive, summary, games, hasFilters, onAddGame, onEditDrive, onDeleteDrive, onEditGame, onDeleteGame }) => {
+const StorageDriveCard = ({ drive, summary, games, heaviestGameId, hasFilters, onAddGame, onEditDrive, onDeleteDrive, onEditGame, onDeleteGame }) => {
     const typeMeta = getDriveTypeMeta(drive.type);
     const driveName = drive.name.trim().toLowerCase();
     const typeLabel = typeMeta.label.toLowerCase();
@@ -140,6 +140,11 @@ const StorageDriveCard = ({ drive, summary, games, hasFilters, onAddGame, onEdit
                                             <span className={`badge storage-status storage-status-${game.status.toLowerCase()}`}>
                                                 <Icon name={statusMeta.icon} size={11} /> {statusMeta.label}
                                             </span>
+                                            {String(game.id) === String(heaviestGameId) && (
+                                                <span className="badge storage-heaviest-badge" title="Juego con mayor tamaño en este disco">
+                                                    <Icon name="arrowUpDown" size={10} /> Más pesado
+                                                </span>
+                                            )}
                                         </div>
                                     </div>
                                     <span className="storage-game-size">{formatGB(game.sizeGB)}</span>
@@ -175,6 +180,7 @@ StorageDriveCard.propTypes = {
     }).isRequired,
     summary: PropTypes.object.isRequired,
     games: PropTypes.array.isRequired,
+    heaviestGameId: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     hasFilters: PropTypes.bool.isRequired,
     onAddGame: PropTypes.func.isRequired,
     onEditDrive: PropTypes.func.isRequired,

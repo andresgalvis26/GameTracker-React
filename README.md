@@ -7,7 +7,7 @@
 [![Vite](https://img.shields.io/badge/Vite-7.2.4-646CFF?style=flat&logo=vite&logoColor=white)](https://vite.dev/)
 [![TailwindCSS](https://img.shields.io/badge/TailwindCSS-4.1.18-06B6D4?style=flat&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![Vitest](https://img.shields.io/badge/Vitest-5.0.1-6E9F18?style=flat&logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Version](https://img.shields.io/badge/version-1.0.0-7c9cff?style=flat)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-7c9cff?style=flat)](CHANGELOG.md)
 
 ---
 
@@ -96,6 +96,7 @@
 - El HDD externo solo admite juegos PS4; el SSD interno y el NVMe admiten PS5 y PS4
 - Búsqueda y filtro por estado; datos persistidos por usuario en la API (importación automática de los datos locales de la v1)
 - Listas de juegos por disco con scroll interno para mantener las tarjetas compactas aunque haya muchos juegos
+- Ordenamiento por **peso** (mayor ↔ menor) y badge **Más pesado** en cada disco
 
 ### 🎲 Extras
 - **Sorpresa**: elige un juego al azar del backlog/jugando
@@ -409,7 +410,7 @@ npm run test
 
 ## 🏷️ Versionado
 
-GameTracker usa **SemVer** (`MAJOR.MINOR.PATCH`). Versión actual: **`1.0.0`**.
+GameTracker usa **SemVer** (`MAJOR.MINOR.PATCH`). Versión actual: **`1.1.0`**.
 
 | Cambio | Cuándo usarlo | Ejemplo |
 |---|---|---|
@@ -421,7 +422,7 @@ GameTracker usa **SemVer** (`MAJOR.MINOR.PATCH`). Versión actual: **`1.0.0`**.
 
 - **Frontend**: `client/package.json` → Vite la inyecta en `import.meta.env.VITE_APP_VERSION`, en `<meta name="app-version">` y en la UI.
 - **Backend**: `<Version>` en `FelipeOS.API.csproj` y `GET /api/version`.
-- **Visible para el usuario**: badge `v1.0.0` en el sidebar, cabecera móvil y login.
+- **Visible para el usuario**: badge `v1.1.0` en el sidebar, cabecera móvil y login.
 
 ### Cómo publicar una versión
 

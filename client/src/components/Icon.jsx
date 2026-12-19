@@ -29,6 +29,7 @@ const ICONS = {
     arrowUpDown: <><path d="m8 3 4 4 4-4M12 7v10M16 21l4-4-4-4M12 17V7" /></>,
     filter: <path d="M4 5h16l-6 8v6l-4 2v-8Z" />,
     chevronDown: <path d="m6 9 6 6 6-6" />,
+    chevronUp: <path d="m6 15 6-6 6 6" />,
     chevronLeft: <path d="m15 18-6-6 6-6" />,
     chevronRight: <path d="m9 18 6-6-6-6" />,
     calendar: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 11h18" /></>,
